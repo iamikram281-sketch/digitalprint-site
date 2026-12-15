@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velvet &amp; Co. | Hair colour, cuts and nails in Islington, London</title>
+<meta name="description" content="Velvet &amp; Co. is a colour-led hair salon on Upper Street, Islington. Balayage, cuts, curly hair and nails. Book online in a minute. A demo website by DigitalPrint Agency.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3a1530">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%233a1530'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='34' fill='%23f0d6d0'%3EV%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Hanken+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/*
+  Velvet & Co. Demo salon site by DigitalPrint Agency.
+  Concept: the appointment book at the front desk, with the chairs that are free right now.
+  The hero carries a live "free chairs today" board, every price row and every stylist card books straight into the assistant.
+  Palette: plum velvet, blush plaster (matches the salon's pink wall), rose, bone, ink. Type: Bodoni Moda (fashion editorial) + Hanken Grotesk.
+*/
+:root{
+  --plum:#3a1530; --plum2:#4d2142; --plum3:#6b3a5e;
+  --blush:#f0d6d0; --blush2:#f7e7e3;
+  --rose:#b03a5b; --rose2:#c74c6e;
+  --bone:#fdf9f7; --ink:#241020; --mut:#6e5866; --line:#ead9d5; --gold:#c8a27a;
+  --serif:"Bodoni Moda",Didot,Georgia,serif; --sans:"Hanken Grotesk",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bone);color:var(--ink);font:400 17px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;line-height:1.02;letter-spacing:-.01em;text-wrap:balance;font-optical-sizing:auto}
+p{margin:0 0 1em;max-width:60ch}
+a{color:inherit}
+img{display:block;max-width:100%}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1300px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+section{padding:clamp(80px,10vw,140px) 0}
+
+.demo-bar{background:var(--ink);color:#e3d3da;font-size:13.5px;text-align:center;padding:9px 16px}
+.demo-bar a{color:var(--blush);font-weight:600;text-underline-offset:3px}
+
+header{position:sticky;top:0;z-index:40;background:rgba(253,249,247,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+header.scrolled{border-bottom-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:78px;gap:24px}
+.logo{text-decoration:none;font-family:var(--serif);font-size:29px;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.logo i{font-style:italic;color:var(--rose)}
+.links{display:flex;gap:34px;font-size:15.5px;font-weight:500}
+.links a{text-decoration:none;position:relative}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.links a:hover::after{transform:scaleX(1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;text-decoration:none;font-weight:600;font-size:15.5px;border-radius:999px;padding:14px 26px;transition:background .2s,transform .2s var(--ease),color .2s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--plum);color:#fff}
+.btn.primary:hover{background:var(--plum2)}
+.btn.rose{background:var(--rose);color:#fff}
+.btn.rose:hover{background:var(--rose2)}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.ghost:hover{background:rgba(58,21,48,.06)}
+.btn.sm{padding:9px 16px;font-size:14px}
+.menu-btn{display:none;background:none;border:0;padding:8px;cursor:pointer}
+
+/* hero */
+.hero{padding:0;position:relative;background:var(--blush)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);min-height:min(820px,calc(100svh - 118px))}
+.hero-copy{padding:clamp(48px,6vw,96px) clamp(20px,4vw,72px) clamp(48px,5vw,72px) max(clamp(20px,4vw,56px),calc((100vw - 1300px)/2 + 56px));display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:clamp(56px,7.4vw,124px);line-height:.92;letter-spacing:-.035em;font-weight:500}
+.hero h1 em{font-style:italic;font-weight:400;display:block}
+.hero .lede{font-size:clamp(17px,1.4vw,20px);color:var(--mut);max-width:28em;margin:28px 0 34px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hero .note{font-size:14px;color:var(--mut);margin-top:22px}
+.hero .note b{color:var(--ink)}
+.hero-photo{position:relative;overflow:hidden}
+.hero-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+
+/* the free-chairs board: signature element */
+.board{position:absolute;left:clamp(16px,3vw,40px);bottom:clamp(16px,3vw,40px);width:min(380px,calc(100% - 32px));background:var(--bone);border-radius:22px;padding:20px 20px 14px;box-shadow:0 40px 70px -30px rgba(36,16,32,.55)}
+.board h2{font-size:24px;font-weight:500;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.board h2 small{font:500 13px var(--sans);color:var(--mut);letter-spacing:0}
+.board ul{list-style:none;margin:12px 0 0;padding:0}
+.board li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.board li img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 25%}
+.board li b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.board li span{font-size:13.5px;color:var(--mut)}
+.board .slot{border:0;background:var(--blush2);color:var(--plum);font-weight:700;font-size:14px;border-radius:999px;padding:9px 14px;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .2s,color .2s}
+.board .slot:hover{background:var(--plum);color:#fff}
+.live{display:inline-flex;align-items:center;gap:6px}
+.live i{width:7px;height:7px;border-radius:50%;background:#2fa36b;box-shadow:0 0 0 3px rgba(47,163,107,.2);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(47,163,107,0)}}
+
+/* press / trust line */
+.trust{border-bottom:1px solid var(--line)}
+.trust .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px;padding-top:26px;padding-bottom:26px;font-size:15px;color:var(--mut)}
+.trust b{color:var(--ink);font-family:var(--serif);font-weight:500;font-size:20px;margin-right:6px}
+
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);gap:24px 64px;align-items:end;margin-bottom:clamp(40px,5vw,64px)}
+.h2{font-size:clamp(42px,5.6vw,84px);letter-spacing:-.03em}
+.h2 em{font-style:italic;font-weight:400}
+.head p{color:var(--mut);margin:0;font-size:18px}
+
+/* services */
+.svc-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start}
+.svc-nav{position:sticky;top:110px;display:grid;gap:4px}
+.svc-nav a{text-decoration:none;padding:10px 14px;border-radius:12px;font-weight:600;font-size:15.5px;color:var(--mut);transition:background .2s,color .2s}
+.svc-nav a:hover{color:var(--ink);background:var(--blush2)}
+.svc-nav a.on{color:var(--plum);background:var(--blush)}
+.group{margin-bottom:56px;scroll-margin-top:110px}
+.group h3{font-size:34px;font-style:italic;font-weight:400;margin-bottom:10px}
+.group > p{color:var(--mut);font-size:15.5px}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:6px 24px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.row h4{margin:0;font:600 17.5px/1.35 var(--sans)}
+.row .d{grid-column:1;font-size:14.5px;color:var(--mut);margin:0}
+.row .pr{grid-row:1/3;grid-column:2;text-align:right;font-family:var(--serif);font-size:22px;white-space:nowrap}
+.row .pr small{display:block;font:500 12.5px var(--sans);color:var(--mut)}
+.row button{grid-row:1/3;grid-column:3}
+.pricing-note{font-size:14.5px;color:var(--mut);background:var(--blush2);border-radius:14px;padding:14px 18px;margin-top:-24px}
+
+/* stylists */
+.team{background:var(--plum);color:#f6e8ec;border-radius:40px 40px 0 0}
+.team .head p{color:#d8bfcb}
+.stylists{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.st{background:var(--plum2);border-radius:26px;overflow:hidden;display:flex;flex-direction:column}
+.st .ph{aspect-ratio:3/3.4;overflow:hidden;position:relative}
+.st .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;transition:transform .8s var(--ease)}
+.st:hover .ph img{transform:scale(1.04)}
+.st .lvl{position:absolute;left:14px;top:14px;background:rgba(253,249,247,.92);color:var(--plum);font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px}
+.st .in{padding:22px 24px 26px;display:flex;flex-direction:column;flex:1}
+.st h3{font-size:32px;margin-bottom:4px}
+.st .spec{color:var(--blush);font-weight:600;font-size:14.5px;margin-bottom:12px}
+.st p{color:#d8bfcb;font-size:15.5px;flex:1}
+.st .next{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:#d8bfcb}
+.st .next b{color:#fff;display:block;font-size:15px}
+.st .btn{background:var(--blush);color:var(--plum)}
+.st .btn:hover{background:#fff}
+
+/* before your colour: a real sequence, so numbered */
+.prep{background:var(--plum);color:#f6e8ec;padding-top:0}
+.prep .box{border-radius:28px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);padding:clamp(28px,4vw,56px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:40px}
+.prep h2{font-size:clamp(32px,3.4vw,48px)}
+.prep h2 em{font-style:italic;font-weight:400}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;counter-reset:s}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--blush);color:var(--plum);font-family:var(--serif);font-size:20px;margin-bottom:14px}
+.steps h3{font:600 17px/1.3 var(--sans);margin-bottom:6px;color:#fff}
+.steps p{font-size:15px;color:#d8bfcb;margin:0}
+
+/* gallery */
+.gallery{padding-bottom:0}
+.gal{display:grid;grid-template-columns:1.2fr .8fr 1fr .8fr;grid-template-rows:280px 280px;gap:14px}
+.gal figure{margin:0;border-radius:22px;overflow:hidden;position:relative}
+.gal img{width:100%;height:100%;object-fit:cover}
+.gal figcaption{position:absolute;left:12px;bottom:12px;background:rgba(253,249,247,.92);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.gal .a{grid-row:1/3}
+.gal .d{grid-row:1/3}
+
+/* reviews */
+.rv{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.rv figure{margin:0;padding:30px;border-radius:24px;background:var(--blush2)}
+.rv blockquote{margin:0 0 20px;font-family:var(--serif);font-size:22px;line-height:1.35}
+.rv figcaption{font-size:14px;color:var(--mut)}
+.rv figcaption b{color:var(--ink)}
+.stars{color:var(--rose);letter-spacing:2px;font-size:15px;margin-bottom:14px}
+
+/* visit */
+.visit{background:var(--blush2)}
+.visit .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:stretch}
+.hours{width:100%;border-collapse:collapse;font-size:16px;margin:8px 0 28px}
+.hours td{padding:11px 0;border-bottom:1px solid var(--line)}
+.hours td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.hours tr.today td{font-weight:700;color:var(--rose)}
+.contact-lines{display:grid;gap:12px;font-size:16.5px}
+.visit .ph{border-radius:28px;overflow:hidden;position:relative;min-height:420px}
+.visit .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.visit .ph .tube{position:absolute;left:18px;bottom:18px;right:18px;background:var(--bone);border-radius:16px;padding:14px 16px;font-size:14.5px;line-height:1.45;display:flex;gap:12px;align-items:center}
+.tube svg{flex:none}
+
+footer{background:var(--ink);color:#c9b8c2;padding:72px 0 40px;font-size:15px}
+footer .top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,.1)}
+footer h4{color:#fff;font:600 15px var(--sans);margin:0 0 14px}
+footer a{text-decoration:none}
+footer a:hover{color:#fff}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer .logo{color:#fff}
+footer .logo i{color:var(--blush)}
+footer .bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:28px;font-size:13.5px}
+footer .bottom a{color:var(--blush)}
+
+/* assistant */
+.fab{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:12px;background:var(--plum);color:#fff;border:0;border-radius:999px;padding:10px 22px 10px 10px;cursor:pointer;box-shadow:0 20px 40px -14px rgba(36,16,32,.6);font-weight:600;font-size:15.5px;transition:transform .25s var(--ease),opacity .2s}
+.fab:hover{transform:translateY(-2px)}
+.fab .av,.chat-h .av{width:42px;height:42px;border-radius:50%;background:var(--blush);display:grid;place-items:center;position:relative;font-family:var(--serif);font-style:italic;font-size:22px;color:var(--plum);flex:none}
+.fab .av::after{content:"";position:absolute;right:0;bottom:1px;width:11px;height:11px;border-radius:50%;background:#2fa36b;border:2px solid var(--plum)}
+.fab[aria-expanded="true"]{transform:scale(.9);opacity:0;pointer-events:none}
+.chat{padding:0;position:fixed;right:22px;bottom:22px;z-index:70;width:min(400px,calc(100vw - 24px));height:min(650px,calc(100dvh - 44px));background:var(--bone);border-radius:24px;box-shadow:0 40px 80px -24px rgba(36,16,32,.55),0 0 0 1px rgba(36,16,32,.06);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom right;transform:scale(.6) translateY(30px);opacity:0;pointer-events:none;transition:transform .35s var(--ease),opacity .25s}
+.chat.open{transform:none;opacity:1;pointer-events:auto}
+.chat-h{display:flex;align-items:center;gap:12px;padding:16px 16px 16px 18px;background:var(--plum);color:#fff}
+.chat-h b{display:block;font-family:var(--serif);font-weight:500;font-size:20px;line-height:1.1}
+.chat-h small{font-size:13px;color:#d8bfcb}
+.chat-h .x{margin-left:auto;background:rgba(255,255,255,.12);border:0;width:36px;height:36px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.chat-h .x:hover{background:rgba(255,255,255,.22)}
+.log{flex:1;overflow-y:auto;padding:18px 16px 8px;display:flex;flex-direction:column;gap:10px}
+.log>*{flex-shrink:0}
+.m{max-width:86%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.5;white-space:pre-line;animation:pop .3s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.m.bot{background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.m.me{background:var(--plum);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.m a{color:var(--rose);font-weight:600}
+.typing{display:inline-flex;gap:4px;padding:14px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);opacity:.4;animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 2px}
+.chip{border:0;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;color:var(--plum);transition:box-shadow .2s,background .2s;font-variant-numeric:tabular-nums}
+.chip:hover{box-shadow:inset 0 0 0 1.5px var(--plum3);background:var(--blush2)}
+.ticket{align-self:stretch;background:#fff;border-radius:18px;border:1px solid var(--line);overflow:hidden;animation:pop .4s var(--ease)}
+.ticket .t1{background:var(--plum);color:#fff;padding:14px 16px;font-family:var(--serif);font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.ticket .t1 small{font:600 12.5px var(--sans);color:var(--blush)}
+.ticket dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;padding:14px 16px;font-size:14.5px}
+.ticket dt{color:var(--mut)}
+.ticket dd{margin:0;font-weight:600}
+.ticket .t2{padding:12px 16px 14px;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
+.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.composer input{flex:1;border:1.5px solid var(--line);border-radius:999px;padding:11px 16px;font-size:15px;background:#fff;outline:none;min-width:0}
+.composer input:focus{border-color:var(--plum3)}
+.composer button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--rose);color:#fff;cursor:pointer;display:grid;place-items:center}
+.composer button:hover{background:var(--rose2)}
+.powered{text-align:center;font-size:12px;color:var(--mut);padding:0 0 10px}
+.powered a{color:var(--plum)}
+
+.drawer{display:none}
+
+@media (max-width:1040px){
+  .hero-grid{grid-template-columns:1fr;min-height:0}
+  .hero-copy{padding:48px clamp(20px,4vw,56px) 40px}
+  .hero-photo{min-height:560px}
+  .head,.visit .grid,.prep .box{grid-template-columns:1fr}
+  .svc-grid{grid-template-columns:1fr}
+  .svc-nav{position:static;display:flex;flex-wrap:wrap;gap:8px}
+  .svc-nav a{background:var(--blush2)}
+  .stylists,.rv{grid-template-columns:1fr 1fr}
+  .gal{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,240px)}
+  .gal .a,.gal .d{grid-row:auto}
+  .gal figure:nth-child(n+5){display:none}
+  footer .top{grid-template-columns:1fr 1fr}
+}
+@media (max-width:820px){
+  .links,.nav .btn.primary{display:none}
+  .menu-btn{display:block}
+  .drawer{display:block;position:fixed;inset:0;z-index:50;background:var(--plum);color:#fff;padding:110px 28px 28px;transform:translateY(-100%);transition:transform .45s var(--ease);visibility:hidden}
+  .drawer.open{transform:none;visibility:visible}
+  .drawer a{display:block;font-family:var(--serif);font-size:42px;text-decoration:none;padding:4px 0}
+  .drawer .btn{margin-top:28px;font-family:var(--sans);font-size:16px;background:var(--blush);color:var(--plum)}
+  header .nav{position:relative;z-index:55}
+  body.menu-open header{background:var(--plum);color:#fff}
+  body.menu-open .logo i{color:var(--blush)}
+  .steps{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  body{font-size:16px}
+  .hero-photo{min-height:0;display:flex;flex-direction:column}
+  .hero-photo>img{position:relative;height:340px}
+  .board{position:relative;left:auto;bottom:auto;width:auto;margin:-60px 14px 18px}
+  .stylists,.rv{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr auto}
+  .row .pr{grid-row:1;grid-column:2}
+  .row button{grid-row:auto;grid-column:1/-1;justify-self:start;margin-top:6px}
+  .gal{grid-template-rows:repeat(2,200px)}
+  .gal figure:nth-child(n+5){display:none}
+  footer .top{grid-template-columns:1fr}
+  .fab .lbl{display:none}
+  .fab{padding:10px}
+  .chat{right:12px;bottom:12px;height:calc(100dvh - 24px)}
+  .trust .wrap{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">This is a demo website built by DigitalPrint Agency. Velvet &amp; Co. is fictional. <a href="/">See the agency</a></div>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="logo" href="#top">Velvet <i>&amp;</i> Co.</a>
+    <nav class="links" aria-label="Main"><a href="#services">Services &amp; prices</a><a href="#team">Stylists</a><a href="#gallery">Work</a><a href="#visit">Visit</a></nav>
+    <button class="btn primary" type="button" data-book>Book online</button>
+    <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 9h20M4 19h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<div class="drawer" id="drawer">
+  <a href="#services">Services &amp; prices</a><a href="#team">Stylists</a><a href="#gallery">Work</a><a href="#visit">Visit</a>
+  <button class="btn" type="button" data-book>Book online</button>
+</div>
+
+<main>
+<section class="hero">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <h1>Colour that <em>grows out beautifully.</em></h1>
+      <p class="lede">Hand-painted balayage, precise cuts and curl care on Upper Street, Islington. Every colour starts with a free consultation, so you know the price before we begin.</p>
+      <div class="ctas">
+        <button class="btn rose" type="button" data-book>Book an appointment</button>
+        <button class="btn ghost" type="button" data-ask="I'd like a free colour consultation">Free consultation</button>
+      </div>
+      <p class="note"><b>New here?</b> 20% off your first colour, Tuesday to Thursday.</p>
+    </div>
+    <div class="hero-photo">
+      <img src="img/hero.jpg" alt="Long brunette hair with soft caramel balayage, seen from behind against a blush pink wall" fetchpriority="high">
+      <div class="board" aria-label="Free chairs today">
+        <h2>Free chairs <small class="live"><i></i><span id="boardDay">today</span></small></h2>
+        <ul id="boardList"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="trust" aria-label="At a glance">
+  <div class="wrap">
+    <span><b>4.9</b>from 860 Google reviews</span>
+    <span><b>Olaplex</b>bond care in every colour</span>
+    <span><b>Curly cuts</b>dry cutting for curls and coils</span>
+    <span><b>2 min</b>from Highbury &amp; Islington</span>
+  </div>
+</div>
+
+<section id="services">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="h2">Services <em>&amp; prices</em></h2>
+      <p>Prices are for a Stylist. Senior and Creative Director appointments cost a little more because they have years of extra training.</p>
+    </div>
+    <div class="svc-grid">
+      <nav class="svc-nav" aria-label="Service groups"><a href="#g-cut" class="on">Cut &amp; finish</a><a href="#g-colour">Colour</a><a href="#g-care">Treatments</a><a href="#g-nails">Nails &amp; brows</a></nav>
+      <div id="svcBody"></div>
+    </div>
+  </div>
+</section>
+
+<section class="team" id="team">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="h2">Pick your <em>stylist</em></h2>
+      <p>Three chairs, three specialists. See who's free next and book them directly, or let the assistant match you.</p>
+    </div>
+    <div class="stylists" id="stylists"></div>
+  </div>
+</section>
+
+<section class="prep" aria-labelledby="prepH">
+  <div class="wrap">
+    <div class="box">
+      <h2 id="prepH">Before your <em>first colour</em></h2>
+      <ol class="steps">
+        <li><h3>Free consultation</h3><p>Ten minutes in the salon or on video. We look at your hair, agree the shade and confirm the price.</p></li>
+        <li><h3>Patch test</h3><p>A tiny dab of colour behind your ear, at least 48 hours before. It takes five minutes and keeps you safe.</p></li>
+        <li><h3>Your appointment</h3><p>Coffee, a head massage at the basin, and Olaplex in every colour. Allow 2 to 4 hours for balayage.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="gallery" id="gallery">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="h2">Recent <em>work</em></h2>
+      <p>From soft lived-in colour to blunt bobs and defined curls. More on our Instagram.</p>
+    </div>
+    <div class="gal">
+      <figure class="a"><img src="img/styling.jpg" alt="Stylist blow drying a client's long hair with a round brush" loading="lazy"><figcaption>Bouncy blow-dry</figcaption></figure>
+      <figure><img src="img/curls.jpg" alt="Woman with voluminous natural curly hair" loading="lazy"><figcaption>Curl cut and define</figcaption></figure>
+      <figure><img src="img/blowdry.jpg" alt="Stylist smiling while drying a client's short hair" loading="lazy"><figcaption>Graduated bob</figcaption></figure>
+      <figure class="d"><img src="img/nails.jpg" alt="Hand with glossy dark gel nails and gold accents" loading="lazy"><figcaption>Gel manicure</figcaption></figure>
+      <figure><img src="img/bridal.jpg" alt="Make-up artist applying lipstick to a bride" loading="lazy"><figcaption>Bridal make-up</figcaption></figure>
+      <figure><img src="img/wash.jpg" alt="Client relaxing at the basin while her hair is washed" loading="lazy"><figcaption>Treatment at the basin</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Reviews">
+  <div class="wrap rv">
+    <figure><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>Maya fixed a box-dye disaster in one visit. The balayage still looks good four months later.</blockquote><figcaption><b>Charlotte W.</b>, Google review</figcaption></figure>
+    <figure><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>First salon in London that actually knows how to cut curly hair. Sophie is a genius.</blockquote><figcaption><b>Adaeze O.</b>, Google review</figcaption></figure>
+    <figure><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>Booked at 11 p.m. through the chat, got a Saturday slot and a reminder the day before. So easy.</blockquote><figcaption><b>Rosie T.</b>, Treatwell</figcaption></figure>
+  </div>
+</section>
+
+<section class="visit" id="visit">
+  <div class="wrap grid">
+    <div>
+      <h2 class="h2" style="margin-bottom:24px">Find <em>us</em></h2>
+      <table class="hours" aria-label="Opening hours"><tbody id="hoursBody"></tbody></table>
+      <div class="contact-lines">
+        <div>214 Upper Street, Islington, London N1 1RL</div>
+        <div><a href="tel:+442079460321">020 7946 0321</a></div>
+        <div><a href="mailto:hello@velvetandco.com">hello@velvetandco.com</a></div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px">
+        <button class="btn primary" type="button" data-book>Book online</button>
+        <button class="btn ghost" type="button" data-ask="Do you sell gift vouchers?">Gift vouchers</button>
+      </div>
+    </div>
+    <div class="ph">
+      <img src="img/interior.jpg" alt="The salon floor with black styling chairs, round mirrors and large windows" loading="lazy">
+      <div class="tube"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="#b03a5b" stroke-width="5"/><rect x="1" y="14" width="32" height="6" fill="#3a1530"/></svg><span><b>Highbury &amp; Islington</b> station is a 2-minute walk. Buses 4, 19, 30, 43 stop outside.</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div><a class="logo" href="#top">Velvet <i>&amp;</i> Co.</a><p style="margin-top:16px;max-width:28ch">Colour-led hair salon on Upper Street, Islington, London.</p></div>
+      <div><h4>Visit</h4><ul><li>214 Upper Street</li><li>London N1 1RL</li><li><a href="tel:+442079460321">020 7946 0321</a></li></ul></div>
+      <div><h4>Salon</h4><ul><li><a href="#services">Services &amp; prices</a></li><li><a href="#team">Stylists</a></li><li><a href="#" data-ask="What is your cancellation policy?">Cancellation policy</a></li></ul></div>
+      <div><h4>Follow</h4><ul><li><a href="#" aria-label="Instagram (demo link)">Instagram</a></li><li><a href="#" aria-label="TikTok (demo link)">TikTok</a></li><li><a href="#" aria-label="Google reviews (demo link)">Google reviews</a></li></ul></div>
+    </div>
+    <div class="bottom"><span>© 2026 Velvet &amp; Co. A fictional salon.</span><span>Website and assistant by <a href="/">DigitalPrint Agency</a></span></div>
+  </div>
+</footer>
+
+<button class="fab" type="button" id="fab" aria-expanded="false" aria-controls="chat"><span class="av">V</span><span class="lbl">Book or ask a question</span></button>
+<section class="chat" id="chat" role="dialog" aria-label="Velvet & Co. assistant" aria-hidden="true">
+  <div class="chat-h">
+    <span class="av">V</span>
+    <div><b>Velvet assistant</b><small>Books appointments, day or night</small></div>
+    <button class="x" type="button" id="chatClose" aria-label="Close chat"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <form class="composer" id="composer" autocomplete="off">
+    <label class="sr" for="msg">Message</label>
+    <input id="msg" placeholder="Ask about prices, stylists, times…" maxlength="300">
+    <button type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h12M9 3l6 6-6 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </form>
+  <div class="powered">Demo assistant by <a href="/">DigitalPrint Agency</a></div>
+</section>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* ---------- data ---------- */
+  const SERVICES = [
+    {g:'cut',id:'cut',n:'Restyle cut and blow-dry',d:'A new shape, with a consultation and finish.',p:68,min:60},
+    {g:'cut',id:'trim',n:'Cut and finish',d:'Keeping your shape fresh. Every 6 to 10 weeks.',p:58,min:45},
+    {g:'cut',id:'curly',n:'Curly cut and define',d:'Dry cut curl by curl, then wash, products and diffuse.',p:78,min:90},
+    {g:'cut',id:'blow',n:'Wash and blow-dry',d:'Smooth, bouncy or waves. Long hair add £8.',p:36,min:45},
+    {g:'cut',id:'mens',n:'Short cut',d:'Clipper or scissor cut for short hair, with a wash.',p:34,min:30},
+    {g:'colour',id:'consult',n:'Colour consultation',d:'Free. We agree the shade and give you a firm price.',p:0,min:30},
+    {g:'colour',id:'balayage',n:'Balayage',d:'Hand-painted, soft root, includes toner and Olaplex.',p:165,min:180,colour:1},
+    {g:'colour',id:'highlights',n:'Half head highlights',d:'Foils through the top and sides, with toner.',p:110,min:120,colour:1},
+    {g:'colour',id:'roots',n:'Root colour',d:'Covers greys or regrowth up to 3 cm.',p:62,min:75,colour:1},
+    {g:'colour',id:'gloss',n:'Gloss and tone',d:'Refreshes faded colour and adds shine.',p:45,min:45,colour:1},
+    {g:'colour',id:'correct',n:'Colour correction',d:'Priced at your free consultation.',p:null,min:240,colour:1},
+    {g:'care',id:'olaplex',n:'Olaplex bond treatment',d:'Rebuilds broken bonds after bleaching.',p:35,min:30},
+    {g:'care',id:'scalp',n:'Scalp ritual and massage',d:'Exfoliating scrub, mask and 15-minute massage.',p:42,min:45},
+    {g:'care',id:'keratin',n:'Smoothing keratin',d:'Frizz-free for up to 4 months.',p:190,min:150},
+    {g:'nails',id:'gel',n:'Gel manicure',d:'Shape, cuticle care and a gloss that lasts 2 to 3 weeks.',p:38,min:45},
+    {g:'nails',id:'pedi',n:'Gel pedicure',d:'Soak, file, scrub and gel colour.',p:48,min:60},
+    {g:'nails',id:'brows',n:'Brow lamination and tint',d:'Fuller, brushed-up brows for 6 weeks.',p:52,min:45},
+  ];
+  const GROUPS = {cut:['g-cut','Cut & finish','Every cut includes a wash, a head massage and a finish.'],colour:['g-colour','Colour','A patch test is needed 48 hours before any colour if you are new to us.'],care:['g-care','Treatments','Add any treatment to a cut or colour.'],nails:['g-nails','Nails & brows','In our quiet room at the back of the salon.']};
+  const STYLISTS = [
+    {id:'maya',n:'Maya Brooks',lvl:'Senior',spec:'Balayage and blonding',bio:'Nine years in colour, trained at the Wella Studio. Known for colour that grows out without a hard line.',up:10,off:[3],img:'img/maya.jpg'},
+    {id:'hannah',n:'Hannah Price',lvl:'Creative Director',spec:'Precision cuts and bobs',bio:'Founded Velvet & Co. in 2017 after ten years in Mayfair. Hannah will tell you honestly what suits you.',up:20,off:[2],img:'img/hannah.jpg'},
+    {id:'sophie',n:'Sophie Lane',lvl:'Stylist',spec:'Curly and textured hair',bio:'Certified in dry cutting for curls and coils. Leaves you with a routine you can do at home.',up:0,off:[4],img:'img/sophie.jpg'},
+  ];
+  const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const HOURS={0:[660,1020],1:null,2:[600,1140],3:[600,1140],4:[600,1200],5:[600,1200],6:[540,1080]};
+  const CLOSED=['12-25','12-26','01-01'];
+  const now=new Date(), today0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const fmtT=m=>{let h=Math.floor(m/60),mm=m%60,ap=h>=12?'pm':'am';h=h%12||12;return h+(mm?':'+String(mm).padStart(2,'0'):'')+' '+ap;};
+  const key=d=>String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const isOpen=d=>HOURS[d.getDay()]&&!CLOSED.includes(key(d));
+  const days=[];for(let i=0;days.length<14&&i<30;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);if(isOpen(d))days.push(d);}
+  const diffD=d=>Math.round((d-today0)/864e5);
+  const dayLabel=d=>{const x=diffD(d);if(x===0)return'today';if(x===1)return'tomorrow';return DAYS[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MON[d.getMonth()];};
+  const longDay=d=>DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
+  const fmtDur=m=>{const h=Math.floor(m/60),r=m%60;return (h?h+(h>1?' hrs':' hr'):'')+(h&&r?' ':'')+(r?r+' min':'');};
+  const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  const svcById=id=>SERVICES.find(s=>s.id===id), stById=id=>STYLISTS.find(s=>s.id===id);
+  const priceFor=(svc,st)=>svc.p==null?null:Math.round(svc.p*(1+(st?st.up:0)/100));
+  // deterministic diary so the demo feels lived in
+  function slots(d,st,svc){
+    if(!isOpen(d)||st.off.includes(d.getDay())) return [];
+    const [o,c]=HOURS[d.getDay()], len=svc?svc.min:60, earliest=diffD(d)===0?now.getHours()*60+now.getMinutes()+60:0;
+    const out=[];const seed=d.getDate()*13+st.id.length*7;
+    for(let m=o;m+len<=c;m+=30){ if(m<earliest) continue; if(((m/30)+seed)%4===0||((m/30)*3+seed)%7===0) continue; out.push(m); }
+    return out;
+  }
+  function nextFree(st){ for(const d of days){ const s=slots(d,st); if(s.length) return {d,m:s[0]}; } return null; }
+
+  /* ---------- render services ---------- */
+  const body=$('#svcBody'); let html='';
+  for(const g of Object.keys(GROUPS)){
+    const [id,name,note]=GROUPS[g];
+    html+=`<div class="group" id="${id}"><h3>${esc(name)}</h3><p>${esc(note)}</p>`;
+    SERVICES.filter(s=>s.g===g).forEach(s=>{ html+=`<div class="row"><h4>${esc(s.n)}</h4><p class="d">${esc(s.d)} ${fmtDur(s.min)}.</p><div class="pr">${s.p==null?'<small>after</small>Consult':s.p===0?'Free':'<small>from</small>£'+s.p}</div><button class="btn ghost sm" type="button" data-svc="${s.id}">Book</button></div>`; });
+    html+='</div>';
+  }
+  body.innerHTML=html;
+  const navLinks=$$('.svc-nav a');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)); } }),{rootMargin:'-30% 0px -60% 0px'});
+  $$('.group').forEach(g=>io.observe(g));
+
+  /* ---------- stylists + board ---------- */
+  $('#stylists').innerHTML=STYLISTS.map(st=>{ const nf=nextFree(st); return `<article class="st"><div class="ph"><img src="${st.img}" alt="Portrait of ${esc(st.n)}" loading="lazy"><span class="lvl">${esc(st.lvl)}</span></div><div class="in"><h3>${esc(st.n.split(' ')[0])}</h3><div class="spec">${esc(st.spec)}</div><p>${esc(st.bio)}</p><div class="next"><span>Next free<b>${nf?cap1(dayLabel(nf.d))+', '+fmtT(nf.m):'Fully booked'}</b></span><button class="btn sm" type="button" data-st="${st.id}">Book ${esc(st.n.split(' ')[0])}</button></div></div></article>`; }).join('');
+  const first=days.find(d=>STYLISTS.some(st=>slots(d,st).length));
+  $('#boardDay').textContent=diffD(first)===0?'today':dayLabel(first);
+  $('#boardList').innerHTML=STYLISTS.map(st=>{ const s=slots(first,st); if(!s.length) return `<li><img src="${st.img}" alt=""><div><b>${esc(st.n)}</b><span>${esc(st.spec)}</span></div><span>Day off</span></li>`; return `<li><img src="${st.img}" alt=""><div><b>${esc(st.n)}</b><span>${esc(st.spec)}</span></div><button class="slot" type="button" data-quick="${st.id}|${days.indexOf(first)}|${s[0]}" aria-label="Book ${esc(st.n)} at ${fmtT(s[0])}">${fmtT(s[0])}</button></li>`; }).join('');
+
+  /* hours table */
+  const rows=[[1,'Monday','Closed'],[2,'Tuesday and Wednesday','10 am to 7 pm'],[4,'Thursday and Friday','10 am to 8 pm'],[6,'Saturday','9 am to 6 pm'],[0,'Sunday','11 am to 5 pm']];
+  const dn=now.getDay(), match=r=>r[0]===dn||(r[0]===2&&dn===3)||(r[0]===4&&dn===5);
+  $('#hoursBody').innerHTML=rows.map(r=>`<tr${match(r)?' class="today"':''}><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+  /* header + drawer */
+  const header=$('header'); addEventListener('scroll',()=>header.classList.toggle('scrolled',scrollY>10),{passive:true});
+  const mb=$('.menu-btn'), drawer=$('#drawer');
+  const setDrawer=o=>{drawer.classList.toggle('open',o);document.body.classList.toggle('menu-open',o);mb.setAttribute('aria-expanded',o);mb.setAttribute('aria-label',o?'Close menu':'Open menu');};
+  mb.addEventListener('click',()=>setDrawer(!drawer.classList.contains('open')));
+  drawer.querySelectorAll('a,button').forEach(a=>a.addEventListener('click',()=>setDrawer(false)));
+
+  /* ---------- assistant ---------- */
+  const chat=$('#chat'), fab=$('#fab'), log=$('#log'), input=$('#msg');
+  let started=false, flow=null, busy=false;
+  function openChat(){ chat.classList.add('open'); chat.setAttribute('aria-hidden','false'); fab.setAttribute('aria-expanded','true'); if(!started){ started=true; greet(); } setTimeout(()=>input.focus({preventScroll:true}),250); }
+  function closeChat(){ chat.classList.remove('open'); chat.setAttribute('aria-hidden','true'); fab.setAttribute('aria-expanded','false'); fab.focus(); }
+  fab.addEventListener('click',openChat); $('#chatClose').addEventListener('click',closeChat);
+  addEventListener('keydown',e=>{ if(e.key==='Escape'&&chat.classList.contains('open')) closeChat(); });
+  const scroll=()=>{ log.scrollTop=log.scrollHeight; };
+  function addMe(t){ const m=document.createElement('div'); m.className='m me'; m.textContent=t; log.appendChild(m); scroll(); }
+  const clearChips=()=>log.querySelectorAll('.chips').forEach(c=>c.remove());
+  function chips(list){ if(!list||!list.length) return; const w=document.createElement('div'); w.className='chips'; list.forEach(c=>{ const o=typeof c==='string'?{l:c,v:c}:c; const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=o.l; b.onclick=()=>{ if(busy) return; clearChips(); addMe(o.l); handle(o.v); }; w.appendChild(b); }); log.appendChild(w); scroll(); }
+  function bot(text,o={}){ busy=true; const t=document.createElement('div'); t.className='m bot typing'; t.innerHTML='<i></i><i></i><i></i>'; log.appendChild(t); scroll();
+    return new Promise(r=>setTimeout(()=>{ t.remove(); const m=document.createElement('div'); m.className='m bot'; if(o.html) m.innerHTML=text; else m.textContent=text; log.appendChild(m); if(o.node) log.appendChild(o.node); chips(o.chips); scroll(); busy=false; r(); }, reduce?60:Math.min(1100,380+text.length*6))); }
+  const MAIN=['Book an appointment','Prices','Which stylist for me?','Patch tests','Opening hours'];
+  const greet=()=>bot("Hi, welcome to Velvet & Co. I can book you in, check prices or help you choose a stylist. What would you like?",{chips:MAIN});
+  const afterGreet=fn=>{ openChat(); if(log.childElementCount<2) setTimeout(fn, reduce?100:1300); else fn(); };
+
+  /* booking flow: service > stylist > day > time > name > phone > (patch test) > confirm */
+  function next(){
+    if(!flow.svc) return askSvc();
+    if(svcById(flow.svc).g==='nails') flow.st='nails'; else if(flow.st==='nails') delete flow.st;
+    if(flow.time!==undefined&&flow.st&&!slots(days[flow.day],curSt(),svcById(flow.svc)).includes(flow.time)){ flow.note=`${svcById(flow.svc).n} takes ${fmtDur(svcById(flow.svc).min)}, so ${fmtT(flow.time)} ${dayLabel(days[flow.day])} won't fit. `; delete flow.time; }
+    if(flow.st&&flow.day!==undefined&&!slots(days[flow.day],curSt(),svcById(flow.svc)).length){ delete flow.day; delete flow.time; }
+    if(!flow.st) return askSt();
+    if(flow.day===undefined) return askDay();
+    if(flow.time===undefined) return askTime();
+    if(!flow.name){ flow.step='name'; const st=stById(flow.st), svc=svcById(flow.svc); return bot(`${svc.n} with ${st.n.split(' ')[0]}, ${dayLabel(days[flow.day])} at ${fmtT(flow.time)}. What's your name?`); }
+    if(!flow.phone){ flow.step='phone'; return bot(`Thanks, ${flow.name}. And your mobile, for the reminder text?`); }
+    if(svcById(flow.svc).colour&&flow.patch===undefined){ flow.step='patch'; return bot('Have you had colour with us in the last 6 months?',{chips:[{l:'Yes',v:'patch:yes'},{l:'No, I\'m new',v:'patch:no'}]}); }
+    return confirmB();
+  }
+  function askSvc(){ flow.step='svc'; bot('What would you like to book?',{chips:[{l:'Cut and finish',v:'svc:trim'},{l:'Restyle cut',v:'svc:cut'},{l:'Balayage',v:'svc:balayage'},{l:'Free consultation',v:'svc:consult'},{l:'Root colour',v:'svc:roots'},{l:'Curly cut',v:'svc:curly'},{l:'Blow-dry',v:'svc:blow'},{l:'Gel manicure',v:'svc:gel'}]}); }
+  function askSt(){ flow.step='st'; const svc=svcById(flow.svc); const rec=svc.g==='colour'?'maya':svc.id==='curly'?'sophie':svc.g==='cut'?'hannah':null;
+    const list=svc.g==='nails'?[]:STYLISTS.map(s=>({l:s.n.split(' ')[0]+(s.id===rec?' (recommended)':'')+(priceFor(svc,s)?', £'+priceFor(svc,s):''),v:'st:'+s.id}));
+    if(svc.g==='nails'){ flow.st='nails'; return askDay(); }
+    bot(`${svc.n}${svc.p?' starts at £'+svc.p:''}. Who would you like?`,{chips:[...list,{l:'First available',v:'st:any'}]}); }
+  function askDay(){ flow.step='day'; const st=curSt(); const ds=days.map((d,i)=>({d,i})).filter(x=>slots(x.d,st,svcById(flow.svc)).length).slice(0,6);
+    const note=flow.note||''; flow.note=''; bot(`${note}Which day suits you${st.id!=='nails'?' for '+st.n.split(' ')[0]:''}?`,{chips:ds.map(x=>({l:cap1(dayLabel(x.d)),v:'day:'+x.i}))}); }
+  function askTime(){ flow.step='time'; const d=days[flow.day], s=slots(d,curSt(),svcById(flow.svc)); const pick=s.filter((m,i)=>i%Math.max(1,Math.floor(s.length/8))===0).slice(0,8);
+    const note=flow.note||''; flow.note=''; bot(`${note}Free times ${dayLabel(d)}:`,{chips:pick.map(m=>({l:fmtT(m),v:'time:'+m}))}); }
+  const NAILTECH={id:'nails',n:'Amara (nail tech)',off:[3],up:0,spec:'Nails and brows'};
+  const curSt=()=>flow.st==='nails'?NAILTECH:stById(flow.st);
+  function confirmB(){
+    const svc=svcById(flow.svc), st=curSt(), d=days[flow.day], pr=priceFor(svc,st.id==='nails'?null:st), ref='VC-'+Math.floor(1000+Math.random()*9000);
+    const end=flow.time+svc.min;
+    const t=document.createElement('div'); t.className='ticket';
+    t.innerHTML=`<div class="t1">You're booked in<small>${ref}</small></div><dl><dt>Service</dt><dd>${esc(svc.n)}</dd><dt>With</dt><dd>${esc(st.n)}</dd><dt>When</dt><dd>${longDay(d)}, ${fmtT(flow.time)} to ${fmtT(end)}</dd><dt>Price</dt><dd>${pr===0?'Free':pr?'From £'+pr:'Quoted at consultation'}</dd><dt>Name</dt><dd>${esc(flow.name)}</dd></dl><div class="t2">Reminder to ${esc(flow.phone)} the day before. Free to move up to 24 hours ahead.</div>`;
+    const needPatch=svc.colour&&flow.patch===false; flow=null;
+    bot('All done. See you soon!',{node:t}).then(()=>needPatch?bot('As you\'re new to colour with us, please pop in for a quick patch test at least 48 hours before. It takes 5 minutes, no appointment needed.',{chips:['Opening hours','Parking and transport','No, that\'s all']}):bot('Anything else I can help with?',{chips:['Add a treatment','Parking and transport','No, that\'s all']}));
+  }
+  function startBooking(pre={}){ flow={...pre}; next(); }
+
+  const KB=[
+    {k:/patch|allerg|sensitiv|pregnan/i,a:"If you're new to colour with us, or haven't had colour here for 6 months, we need a quick patch test at least 48 hours before. Pop in any time we're open, it takes 5 minutes and it's free. If you're pregnant or have a sensitive scalp, mention it and we'll adapt the products.",c:['Book an appointment','Opening hours']},
+    {k:/consult/i,a:'Colour consultations are free and take 10 minutes, in the salon or on a video call. We look at your hair, agree the shade and give you a firm price.',c:[{l:'Book a consultation',v:'consultbook'},'Prices']},
+    {k:/price|cost|how much|£|expensive|cheap/i,a:'Popular prices with a Stylist:\n• Cut and finish: from £58\n• Restyle: from £68\n• Balayage: from £165\n• Root colour: from £62\n• Curly cut: from £78\n• Gel manicure: £38\nSeniors add 10% and our Creative Director 20%. New clients get 20% off their first colour, Tuesday to Thursday.',c:['Book an appointment','Which stylist for me?'],act:()=>$('#services').scrollIntoView({behavior:reduce?'auto':'smooth'})},
+    {k:/which stylist|who should|recommend|stylist for me|best for/i,a:'Quick guide:\n• Colour, balayage or going blonde: Maya\n• A big change or a sharp bob: Hannah\n• Curly, coily or wavy hair: Sophie\nTell me what you have in mind and I\'ll suggest someone.',c:[{l:'Book with Maya',v:'st:maya'},{l:'Book with Hannah',v:'st:hannah'},{l:'Book with Sophie',v:'st:sophie'}]},
+    {k:/curl|coil|afro|textur|wavy|type 3|type 4/i,a:'Sophie specialises in curly and textured hair. She cuts dry, curl by curl, then shows you how to style it at home. Curly cut and define is from £78 and takes 90 minutes.',c:[{l:'Book a curly cut',v:'svc:curly'}]},
+    {k:/hour|open|close|sunday|monday|late/i,a:'Our hours:\n• Monday: closed\n• Tue and Wed: 10 am to 7 pm\n• Thu and Fri: 10 am to 8 pm\n• Saturday: 9 am to 6 pm\n• Sunday: 11 am to 5 pm\nClosed 25 and 26 December and 1 January.',c:['Book an appointment']},
+    {k:/park|tube|station|where|address|find you|get there|transport|bus/i,a:"We're at 214 Upper Street, London N1 1RL, 2 minutes from Highbury & Islington station. Buses 4, 19, 30 and 43 stop outside. Pay-and-display parking on Compton Terrace.",c:['Book an appointment']},
+    {k:/cancel|reschedul|move my|change my|late|no.?show/i,a:'You can move or cancel for free up to 24 hours before. Inside 24 hours we charge 50% of the service, as we may not be able to fill the chair. Just reply to your reminder text.',c:['Book an appointment']},
+    {k:/voucher|gift/i,a:'Gift vouchers come in any amount from £25, or for a specific service. We email them instantly and they last 12 months.',c:['Prices']},
+    {k:/bridal|wedding|bride|make.?up|hen/i,a:'We do bridal hair and make-up in the salon or at your venue within 10 miles. It starts with a trial, from £120. Share your date and we\'ll check availability.',c:[{l:'Check my wedding date',v:'weddingdate'}]},
+    {k:/kid|child|son|daughter/i,a:'Children\'s cuts (under 12) are £22 with any stylist. Weekdays after school are quietest.',c:['Book an appointment']},
+    {k:/product|olaplex|shampoo|brand|vegan|cruelty/i,a:'We colour with Wella and use Olaplex in every lightening service. Our retail shelf is vegan and cruelty-free (Davines and Bumble and bumble).',c:['Prices']},
+    {k:/^(hi|hey|hello|hiya|good (morning|afternoon|evening))\b/i,a:'Hello! Would you like to book, or have a question?',c:MAIN},
+    {k:/that'?s all|thank|thanks|cheers|bye|no,? that/i,a:'Lovely. See you at Velvet & Co.!',c:[]},
+    {k:/digitalprint|agency|who (made|built)|demo|is this real|chatbot|bot/i,a:'This is a demo site and the salon is fictional, but the assistant works for real. <a href="/">DigitalPrint Agency</a> builds sites like this, with an assistant that books into your diary and answers your clients 24/7.',html:true,c:['Book an appointment']},
+  ];
+  const parseDay=t=>{ t=t.toLowerCase(); if(/\btoday\b/.test(t)) return days.findIndex(d=>diffD(d)===0); if(/\btomorrow\b/.test(t)) return days.findIndex(d=>diffD(d)===1); for(let i=0;i<7;i++){ const n=DAYS[i].toLowerCase(); if(t.includes(n)||new RegExp('\\b'+n.slice(0,3)+'\\b').test(t)) return days.findIndex(d=>d.getDay()===i); } return null; };
+  const parseTime=t=>{ const m=t.match(/\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i)||t.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i)||t.match(/\b(\d{1,2}):(\d{2})\b/); if(!m) return null; let h=+m[1],mm=+(m[2]||0); if(h>23||mm>59) return null; const ap=(m[3]||'').toLowerCase(); if(ap==='pm'&&h<12) h+=12; if(!ap&&h<9) h+=12; return Math.round((h*60+mm)/30)*30; };
+  const findSvc=t=>{ t=t.toLowerCase(); const map=[[/balayage|ombre|ombr/,'balayage'],[/highlight|foil/,'highlights'],[/root|grey|gray/,'roots'],[/gloss|toner|tone/,'gloss'],[/correct/,'correction'],[/curl|coil/,'curly'],[/restyle|new look|big change|chop/,'cut'],[/blow ?dry|blowout|blow-dry/,'blow'],[/trim|haircut|hair cut|\bcut\b/,'trim'],[/pedi/,'pedi'],[/mani|nail|gel/,'gel'],[/brow/,'brows'],[/keratin|smooth/,'keratin'],[/olaplex|treatment/,'olaplex']]; for(const [r,id] of map) if(r.test(t)) return id==='correction'?'correct':id; return null; };
+  const findSt=t=>{ t=t.toLowerCase(); return STYLISTS.find(s=>t.includes(s.id))?.id||null; };
+
+  async function handle(raw){
+    const t=String(raw).trim(); if(!t) return;
+    if(t==='weddingdate'){ flow={step:'wedding'}; return bot("Congratulations! What's the date of the wedding?"); }
+    if(t==='consultbook') return startBooking({svc:'consult'});
+    if(t.startsWith('patch:')&&flow){ flow.patch=t==='patch:yes'; return next(); }
+    if(t.startsWith('svc:')){ if(flow&&flow.step==='svc'){ flow.svc=t.slice(4); return next(); } return startBooking({svc:t.slice(4)}); }
+    if(t.startsWith('st:')){ const id=t.slice(3); if(flow&&flow.step==='st'){ if(id==='any'){ const svc=svcById(flow.svc); let best=null; for(const s of STYLISTS){ for(let i=0;i<days.length;i++){ const sl=slots(days[i],s,svc); if(sl.length){ if(!best||i<best.i||(i===best.i&&sl[0]<best.m)) best={s,i,m:sl[0]}; break; } } } flow.st=best.s.id; flow.day=best.i; flow.time=best.m; await bot(`The first opening is with ${best.s.n.split(' ')[0]}, ${dayLabel(days[best.i])} at ${fmtT(best.m)}.`); return next(); } flow.st=id; return next(); } return startBooking({st:id}); }
+    if(t.startsWith('day:')&&flow){ flow.day=+t.slice(4); return next(); }
+    if(t.startsWith('time:')&&flow){ flow.time=+t.slice(5); return next(); }
+    if(flow){
+      if(flow.step==='wedding'){ flow=null; return bot(`Thank you. We still have bridal availability around ${t.slice(0,40)}. Leave your email in a message and Hannah will send our bridal guide with prices. (In this demo nothing is sent.)`,{chips:['Prices']}); }
+      if(flow.step==='name'){ const n=t.replace(/^(it'?s|my name is|name is|i'?m)\s+/i,'').slice(0,40); if(n.length<2) return bot('Just your first name is fine.'); flow.name=n.replace(/\b\w/g,c=>c.toUpperCase()); return next(); }
+      if(flow.step==='phone'){ const dg=t.replace(/\D/g,''); if(dg.length<10||dg.length>13) return bot('That number looks too short. Could you send your full mobile, like 07700 900123?'); flow.phone=dg.startsWith('44')?'+'+dg:dg.length===11?dg.slice(0,5)+' '+dg.slice(5):dg; return next(); }
+      if(flow.step==='patch'){ flow.patch=/^y/i.test(t); return next(); }
+      const s=findSvc(t), st=findSt(t), d=parseDay(t), tm=parseTime(t);
+      if(flow.step==='svc'&&s){ flow.svc=s; return next(); }
+      if(flow.step==='st'&&st){ flow.st=st; return next(); }
+      if(flow.step==='day'&&d!==null&&d>=0){ flow.day=d; return next(); }
+      if(flow.step==='time'&&tm!==null){ const ok=slots(days[flow.day],curSt(),svcById(flow.svc)); if(ok.includes(tm)){ flow.time=tm; return next(); } return bot(`${fmtT(tm)} isn't free, sorry. The closest times are:`,{chips:ok.sort((a,b)=>Math.abs(a-tm)-Math.abs(b-tm)).slice(0,3).sort((a,b)=>a-b).map(m=>({l:fmtT(m),v:'time:'+m}))}); }
+      const hit=KB.find(r=>r.k.test(t)); if(hit){ flow=null; if(hit.act) hit.act(); return bot(hit.a,{chips:hit.c,html:hit.html}); }
+      return next();
+    }
+    if(/add a treatment/i.test(t)) return bot('Popular add-ons: Olaplex (£35) or a scalp ritual (£42). I\'ve noted your interest, and your stylist will offer it on the day.',{chips:['No, that\'s all']});
+    if(/book|appointment|slot|availab|booking|reserve/i.test(t)){
+      const pre={}; const s=findSvc(t), st=findSt(t), d=parseDay(t), tm=parseTime(t);
+      if(s) pre.svc=s; if(st) pre.st=st; if(d!==null&&d>=0) pre.day=d;
+      if(pre.svc&&pre.st&&pre.day!==undefined&&tm!==null&&slots(days[pre.day],stById(pre.st),svcById(pre.svc)).includes(tm)) pre.time=tm;
+      return startBooking(pre);
+    }
+    const hit=KB.find(r=>r.k.test(t)); if(hit){ if(hit.act) hit.act(); return bot(hit.a,{chips:hit.c,html:hit.html}); }
+    const s=findSvc(t); if(s){ const svc=svcById(s); return bot(`${svc.n}: ${svc.d} ${svc.p?'From £'+svc.p+'.':''}`,{chips:[{l:'Book this',v:'svc:'+s},'Prices']}); }
+    return bot("I'm not sure about that one, but the team can help on 020 7946 0321. I can book appointments and answer questions about prices, stylists and patch tests.",{chips:MAIN});
+  }
+
+  $('#composer').addEventListener('submit',e=>{ e.preventDefault(); const v=input.value.trim(); if(!v||busy) return; input.value=''; clearChips(); addMe(v); handle(v); });
+  $$('[data-book]').forEach(b=>b.addEventListener('click',()=>afterGreet(()=>{ if(flow) return; clearChips(); addMe('Book an appointment'); handle('Book an appointment'); })));
+  $$('[data-ask]').forEach(b=>b.addEventListener('click',e=>{ e.preventDefault(); const q=b.dataset.ask; afterGreet(()=>{ clearChips(); addMe(q); handle(q); }); }));
+  document.addEventListener('click',e=>{
+    const sv=e.target.closest('[data-svc]'), st=e.target.closest('[data-st]'), q=e.target.closest('[data-quick]');
+    if(sv){ const svc=svcById(sv.dataset.svc); afterGreet(()=>{ clearChips(); addMe('Book '+svc.n.toLowerCase()); flow=null; startBooking({svc:svc.id}); }); }
+    if(st){ const s=stById(st.dataset.st); afterGreet(()=>{ clearChips(); addMe('Book with '+s.n.split(' ')[0]); flow=null; startBooking({st:s.id}); }); }
+    if(q){ const [id,di,m]=q.dataset.quick.split('|'); const s=stById(id); afterGreet(()=>{ clearChips(); addMe(`${s.n.split(' ')[0]} at ${fmtT(+m)}, ${dayLabel(days[+di])}`); flow=null; startBooking({st:id,day:+di,time:+m,svcAsk:true}); }); }
+  });
+})();
+</script>
+</body>
+</html>

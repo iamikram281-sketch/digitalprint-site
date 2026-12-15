@@ -514,7 +514,7 @@ footer .bottom a{color:var(--oil2)}
   const fmtT = m => { let h = Math.floor(m/60), mm = m%60, ap = h>=12?'p.m.':'a.m.'; h = h%12||12; return h + ':' + String(mm).padStart(2,'0') + ' ' + ap; };
   const now = new Date();
   function dayList(n=14){
-    const out=[]; for(let i=0;i<n;i++){ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i); if(HOURS[d.getDay()]) out.push(d); } return out;
+    const out=[]; for(let i=0;i<n;i++){ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i); if(HOURS[d.getDay()]&&!['12-25','01-01'].includes(String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))) out.push(d); } return out;
   }
   function dayLabel(d){
     const diff = Math.round((d - new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
