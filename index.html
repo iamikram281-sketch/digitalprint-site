@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DigitalPrint Agency | We build your digital presence</title>
+<meta name="description" content="DigitalPrint Agency designs premium websites with AI assistants that answer customers and take bookings, for restaurants, hotels, salons, clinics and real estate agencies.">
+<meta name="theme-color" content="#0b1230">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,300..900;1,62..125,300..900&display=swap" rel="stylesheet">
+<style>
+/*
+  DigitalPrint Agency, v3 "Ink & Register".
+  Concept: a print studio that ships software. Everything borrows from the press room:
+  process inks (cyan, rhodamine, yellow) on deep press-ink blue, proof-paper greys, registration marks,
+  colour bars and sheets of paper that stack as you scroll (each section slides over the last).
+  Type: one family, Archivo, played across its width axis. Expanded for confidence, condensed for drama.
+  Signature moment: the hero headline prints itself, its three inks sliding into register.
+  Brand mark (Dec 2026): the "Pixel D". A D drawn with one even stroke, its top-left corner lifted out as a single
+  electric-blue pixel (#2f6bff). The pixel is the brand's device: square i-dots in the wordmark, the hero mark that
+  prints itself row by row, the hover where the pixel snaps back into place. Source files: brand/.
+*/
+:root{
+  --ink:#0b1230; --ink2:#121a40; --ink3:#1d2653;
+  --paper:#eef0f5; --white:#fff; --text:#0b1230; --mut:#585f82; --mut2:#9ca2c2; --line:#d9dce8; --dline:rgba(255,255,255,.12);
+  --blue:#2f6bff; --c:#12b0e6; --m:#ee3a86; --y:#ffd23f; --ok:#3ddc97;
+  --f:"Archivo",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.1,1); --spring:cubic-bezier(.34,1.56,.64,1);
+  --r-sheet:clamp(28px,4vw,56px);
+}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:100px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--text);font:400 17px/1.65 var(--f);font-stretch:100%;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--f);margin:0;font-weight:800;font-stretch:118%;line-height:.96;letter-spacing:-.035em;text-wrap:balance}
+p{margin:0 0 1em;max-width:62ch}
+a{color:inherit}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+::selection{background:var(--y);color:var(--ink)}
+:focus-visible{outline:2px solid var(--c);outline-offset:4px;border-radius:8px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 clamp(20px,4.4vw,64px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- sheets: each section is a sheet of paper laid over the previous one ---------- */
+.sheet{position:relative;border-radius:var(--r-sheet) var(--r-sheet) 0 0;margin-top:calc(var(--r-sheet) * -1);box-shadow:0 -30px 60px -40px rgba(11,18,48,.45)}
+section{padding:clamp(104px,12vw,184px) 0}
+
+/* small annotation above some headings, like a slug line on a print proof */
+.slug{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--mut);margin-bottom:26px}
+.slug svg{flex:none}
+.on-dark .slug{color:var(--mut2)}
+.h2{font-size:clamp(42px,6.4vw,104px)}
+.cond{font-stretch:62%;font-weight:900;letter-spacing:-.02em;word-spacing:.12em}
+.exp{font-stretch:125%}
+
+/* reveals: used sparingly */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.wipe{clip-path:inset(12% 6% 12% 6% round 28px);transition:clip-path 1.4s var(--ease)}
+.wipe.in{clip-path:inset(0 0 0 0 round 22px)}
+
+/* ---------- buttons ---------- */
+.btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:14px;min-height:56px;padding:0 8px 0 26px;border-radius:999px;font:600 16px var(--f);letter-spacing:-.005em;text-decoration:none;border:0;cursor:pointer;transition:color .45s var(--ease),transform .5s var(--ease),box-shadow .45s}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;transform:translateY(101%);transition:transform .55s var(--ease)}
+.btn:hover::before{transform:none}
+.btn .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .55s var(--ease),background .45s}
+.btn .ic svg{transition:transform .55s var(--ease)}
+.btn:hover .ic svg{transform:translateX(3px) rotate(-45deg)}
+.btn.light{background:#fff;color:var(--ink)}
+.btn.light .ic{background:var(--ink);color:#fff}
+.btn.light::before{background:var(--y)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.dark .ic{background:#fff;color:var(--ink)}
+.btn.dark::before{background:var(--c)}
+.btn.dark:hover{color:var(--ink)}
+.btn.dark:hover .ic{background:var(--ink);color:#fff}
+.btn.ghost{background:rgba(255,255,255,.04);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);padding:0 26px;backdrop-filter:blur(6px)}
+.btn.ghost::before{background:rgba(255,255,255,.1)}
+.btn.ghost .pulse{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+.btn.sm{min-height:46px;font-size:14.5px;padding-left:20px;gap:10px}
+.btn.sm .ic{width:32px;height:32px}
+.btn.center{justify-content:space-between}
+
+/* ---------- header ---------- */
+header{position:fixed;inset:14px 0 auto 0;z-index:50;color:#fff;pointer-events:none}
+header .bar{pointer-events:auto;display:flex;align-items:center;gap:24px;height:68px;padding:0 10px 0 22px;border-radius:999px;border:1px solid transparent;transition:background .5s var(--ease),border-color .5s,backdrop-filter .5s,max-width .6s var(--ease),transform .5s var(--ease);max-width:1360px;margin:0 auto}
+header.solid .bar{background:rgba(11,18,48,.72);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-color:rgba(255,255,255,.1);max-width:1080px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+header.hidden .bar{transform:translateY(-120%)}
+.hdr-wrap{padding:0 clamp(12px,3vw,40px)}
+.logo{display:flex;align-items:center;text-decoration:none;color:#fff;flex:none}
+.logo svg{display:block;height:30px;width:auto;overflow:visible}
+.logo .lg-compact{display:none}
+/* brand mark: the blue pixel snaps into the D on hover ("the last pixel of your digital presence") */
+.mk-px{fill:var(--blue);transition:transform .7s var(--spring)}
+.logo:hover .mk-px,.foot-logo:hover .mk-px{transform:translate(6px,6px)}
+nav.main{display:flex;gap:4px;margin-left:auto;font-size:15px}
+nav.main a{text-decoration:none;color:#cfd3ea;padding:9px 15px;border-radius:999px;transition:background .3s,color .3s}
+nav.main a:hover,nav.main a.act{color:#fff;background:rgba(255,255,255,.08)}
+.menu-btn{display:none;margin-left:auto;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(11,18,48,.4);backdrop-filter:blur(10px);cursor:pointer;place-items:center}
+.menu-btn i{display:block;width:18px;height:1.5px;background:#fff;transition:transform .45s var(--ease)}
+.menu-btn i+i{margin-top:6px}
+.menu-open .menu-btn i:first-child{transform:translateY(3.75px) rotate(45deg)}
+.menu-open .menu-btn i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
+.mobile-nav{position:fixed;inset:0;z-index:49;background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:120px clamp(20px,6vw,40px) 40px;clip-path:circle(0 at calc(100% - 44px) 46px);transition:clip-path .8s var(--ease);visibility:hidden}
+.menu-open .mobile-nav{clip-path:circle(150% at calc(100% - 44px) 46px);visibility:visible}
+.mobile-nav::before{content:"";position:absolute;width:120vw;height:120vw;right:-50vw;top:-40vw;border-radius:50%;background:radial-gradient(circle,rgba(18,176,230,.25),transparent 60%)}
+.mobile-nav a.l{position:relative;font:800 clamp(40px,11vw,64px)/1.05 var(--f);font-stretch:118%;letter-spacing:-.04em;text-decoration:none;padding:6px 0;border-bottom:1px solid var(--dline);opacity:0;transform:translateY(30px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.menu-open .mobile-nav a.l{opacity:1;transform:none}
+.mobile-nav .btn{margin-top:32px;align-self:flex-start}
+.mobile-nav small{display:block;margin-top:28px;color:var(--mut2);font-size:14px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:max(720px,100svh);background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate;padding:0}
+.hero .glow{position:absolute;z-index:-3;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none}
+.hero .g1{width:46vw;height:46vw;right:4vw;top:-8vw;background:radial-gradient(circle,rgba(18,176,230,.55),transparent 65%);animation:drift 18s ease-in-out infinite alternate}
+.hero .g2{width:34vw;height:34vw;right:28vw;top:30vh;background:radial-gradient(circle,rgba(238,58,134,.32),transparent 65%);animation:drift 22s ease-in-out infinite alternate-reverse}
+.hero .g3{width:30vw;height:30vw;right:-6vw;bottom:-10vw;background:radial-gradient(circle,rgba(255,210,63,.22),transparent 65%);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-4vw,3vw,0) scale(1.08)}}
+.hero .grain{position:absolute;inset:0;z-index:-1;opacity:.5;pointer-events:none;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero .photo{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center right;opacity:0;transition:opacity 1.2s var(--ease)}
+.hero .photo.on{opacity:1}
+#mark{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(11,18,48,.9) 0,rgba(11,18,48,.45) 36%,transparent 58%),linear-gradient(0deg,rgba(11,18,48,.95) 0,transparent 32%)}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-top:140px;padding-bottom:clamp(64px,9vh,110px)}
+/* registration marks in the corners, like a press sheet */
+.reg{position:absolute;width:30px;height:30px;color:rgba(255,255,255,.28);pointer-events:none}
+.reg.tl{left:clamp(20px,4.4vw,64px);top:104px}.reg.tr{right:clamp(20px,4.4vw,64px);top:104px}
+.reg.bl{left:clamp(20px,4.4vw,64px);bottom:26px}.reg.br{right:clamp(20px,4.4vw,64px);bottom:26px}
+.hero .meta{display:flex;gap:28px;font-size:13px;color:var(--mut2);margin-bottom:clamp(24px,4vh,44px);opacity:0;animation:fade 1s .2s var(--ease) forwards}
+.hero .meta span{display:flex;align-items:center;gap:8px}
+.hero .meta i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.hero h1{font-size:clamp(54px,min(9.4vw,15.5vh),158px);line-height:.9;letter-spacing:-.045em;max-width:12ch}
+.hero h1 .line{display:block;overflow:hidden;padding:.02em .1em .06em 0;margin-bottom:-.06em}
+.hero h1 .line > span{display:inline-block;transform:translateY(108%);animation:up 1.2s var(--ease) forwards,reg 1.9s .15s var(--ease) both}
+.hero h1 .l1 > span{font-stretch:125%;font-weight:700}
+.hero h1 .l2 > span{font-stretch:62%;font-weight:900;font-size:1.32em;letter-spacing:-.025em;word-spacing:.1em;line-height:.86}
+.hero h1 .l3 > span{font-stretch:125%;font-weight:300;font-style:italic;letter-spacing:-.055em}
+.hero h1 .l2 > span{animation-delay:.12s,.27s}
+.hero h1 .l3 > span{animation-delay:.24s,.39s}
+@keyframes up{to{transform:none}}
+@keyframes reg{
+  0%{text-shadow:-.09em .02em 0 rgba(18,176,230,.95),.08em -.03em 0 rgba(238,58,134,.95),.02em .07em 0 rgba(255,210,63,.95)}
+  70%{text-shadow:-.01em 0 0 rgba(18,176,230,.5),.01em 0 0 rgba(238,58,134,.5),0 .01em 0 rgba(255,210,63,.5)}
+  100%{text-shadow:0 0 0 rgba(18,176,230,0),0 0 0 rgba(238,58,134,0),0 0 0 rgba(255,210,63,0)}}
+@keyframes fade{to{opacity:1}}
+.hero-foot{display:grid;grid-template-columns:minmax(0,34em) auto;justify-content:space-between;gap:32px 64px;align-items:end;margin-top:clamp(32px,5vh,56px);opacity:0;animation:fade 1.2s .9s var(--ease) forwards}
+.hero-foot p{color:#c3c8e2;font-size:clamp(17px,1.3vw,19.5px);margin:0;line-height:1.6}
+.hero-foot .ctas{display:flex;gap:12px;flex-wrap:wrap}
+/* floating proofs around the brand mark */
+.floats{position:absolute;inset:0;z-index:0;pointer-events:none;transform:translate3d(var(--px,0),var(--py,0),0);transition:transform .9s var(--ease)}
+.fl{position:absolute;opacity:0;animation:pop-in 1s var(--spring) forwards,float 7s ease-in-out infinite alternate}
+.fl > div{background:rgba(255,255,255,.94);color:var(--ink);border-radius:18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.4);font-size:13.5px;line-height:1.4}
+@keyframes pop-in{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
+@keyframes float{from{translate:0 -8px}to{translate:0 10px}}
+.fl.f1{right:4%;top:41%;animation-delay:1.3s,1.3s}
+.fl.f2{right:6%;top:66%;animation-delay:1.55s,0s;animation-duration:1s,8.5s}
+.fl.f3{right:6%;top:13%;animation-delay:1.8s,.6s;animation-duration:1s,6.5s}
+.f1 > div{width:250px;padding:14px 16px;border-bottom-right-radius:6px}
+.f1 small{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:11.5px;margin-bottom:4px}
+.f1 small::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.f2 > div{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 12px;background:rgba(18,26,64,.82);color:#fff;backdrop-filter:blur(12px);box-shadow:0 30px 60px -20px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.12)}
+.f2 .tick{width:34px;height:34px;border-radius:10px;background:var(--ok);display:grid;place-items:center;color:var(--ink)}
+.f2 b{display:block;font-size:13.5px}.f2 span{color:var(--mut2);font-size:12.5px}
+.f3 > div{width:210px;overflow:hidden;padding:0}
+.f3 .bar3{display:flex;gap:5px;padding:9px 11px;border-bottom:1px solid #e6e8f0}
+.f3 .bar3 i{width:7px;height:7px;border-radius:50%;background:#dfe2ec}
+.f3 img{width:100%;height:96px;object-fit:cover}
+.f3 .tx{padding:10px 12px 12px}
+.f3 .tx b{font-size:13px;display:block;font-stretch:110%}
+.f3 .tx span{display:block;height:6px;border-radius:3px;background:#e6e8f0;margin-top:7px;width:80%}
+.f3 .tx span+span{width:55%}
+.scroll-cue{position:absolute;left:50%;bottom:24px;translate:-50% 0;width:24px;height:38px;border:1.5px solid rgba(255,255,255,.3);border-radius:14px;opacity:0;animation:fade 1s 2s forwards}
+.scroll-cue::after{content:"";position:absolute;left:50%;top:8px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:#fff;animation:cue 2s infinite var(--ease)}
+@keyframes cue{0%{opacity:0;transform:translateY(-4px)}40%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+
+/* ---------- ribbon ---------- */
+.ribbon{position:relative;z-index:5;height:0}
+.ribbon .band{position:absolute;left:-5vw;right:-5vw;top:0;translate:0 -50%;rotate:-2.2deg;background:var(--y);color:var(--ink);padding:20px 0;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.ribbon .band.b2{rotate:1.6deg;background:var(--c);z-index:-1;opacity:.95;padding:16px 0}
+.track{display:flex;gap:44px;width:max-content;animation:scroll 42s linear infinite;font:800 clamp(20px,2.2vw,32px)/1 var(--f);font-stretch:120%;letter-spacing:-.025em}
+.b2 .track{animation-direction:reverse;animation-duration:60s;font-size:clamp(14px,1.2vw,17px);font-weight:600;font-stretch:100%;letter-spacing:0}
+.track span{display:flex;align-items:center;gap:44px;white-space:nowrap}
+.track span::after{content:"";width:20px;height:20px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230b1230' stroke-width='1.6'%3E%3Ccircle cx='10' cy='10' r='5.5'/%3E%3Cpath d='M10 0v20M0 10h20'/%3E%3C/svg%3E") center/contain no-repeat}
+.b2 .track span::after{width:6px;height:6px;border-radius:50%;background:var(--ink)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* ---------- about ---------- */
+.about{background:var(--paper);z-index:2;padding-top:clamp(150px,15vw,220px)}
+.about .top{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px 80px;align-items:start}
+.statement{font:700 clamp(30px,4.3vw,66px)/1.06 var(--f);font-stretch:112%;letter-spacing:-.035em;max-width:20ch;margin:0;text-wrap:pretty}
+.statement .w{color:#c3c7d8;transition:color .6s var(--ease)}
+.statement .w.on{color:var(--text)}
+.about .aside{padding-top:12px}
+.about .aside p{color:var(--mut);font-size:18px}
+/* colour bar: the four disciplines as a press calibration strip */
+.colorbar{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(72px,9vw,128px);border-radius:24px;overflow:hidden;background:var(--white);box-shadow:0 1px 0 var(--line),0 40px 80px -50px rgba(11,18,48,.35)}
+.sw{position:relative;isolation:isolate;padding:120px 28px 32px;min-height:300px;display:flex;flex-direction:column;border-right:1px solid var(--line);overflow:hidden;transition:color .6s var(--ease)}
+.sw:last-child{border-right:0}
+.sw::before{content:"";position:absolute;inset:0 0 auto 0;height:12px;background:var(--dc);z-index:-1;transition:height .7s var(--ease)}
+.sw:hover::before{height:100%}
+.sw .tint{position:absolute;top:30px;left:28px;display:flex;gap:6px}
+.sw .tint i{width:14px;height:14px;border-radius:50%;background:var(--dc)}
+.sw .tint i:nth-child(2){opacity:.55}.sw .tint i:nth-child(3){opacity:.25}
+.sw:hover .tint i{background:var(--fc,#fff)}
+.sw h3{font-size:clamp(24px,2.2vw,32px);font-stretch:112%;letter-spacing:-.03em;margin-bottom:12px}
+.sw p{margin:0;color:var(--mut);font-size:15.5px;line-height:1.55;transition:color .6s}
+.sw:hover p{color:inherit}
+.sw.k:hover{color:#fff}
+
+/* ---------- services ---------- */
+.services{background:var(--white);z-index:3}
+.svc-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:clamp(40px,7vw,120px);align-items:start}
+.svc-left{position:sticky;top:120px}
+.svc-left > p{color:var(--mut);font-size:18px;margin:28px 0 0;max-width:26em}
+.stage{position:relative;margin-top:44px;aspect-ratio:5/4;border-radius:26px;background:radial-gradient(120% 90% at 100% 0,#dff4fc 0,transparent 55%),radial-gradient(90% 80% at 0 100%,#fde3ee 0,transparent 55%),var(--paper);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.stage .sc{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:translateY(24px) scale(.97);transition:opacity .6s var(--ease),transform .8s var(--ease);pointer-events:none}
+.stage .sc.on{opacity:1;transform:none}
+.mock{width:78%;background:#fff;border-radius:16px;box-shadow:0 40px 70px -30px rgba(11,18,48,.45),0 0 0 1px rgba(11,18,48,.06);overflow:hidden;font-size:13px}
+.mock .chrome{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #eceef4}
+.mock .chrome i{width:8px;height:8px;border-radius:50%;background:#e1e4ee}
+.mock .chrome span{margin-left:10px;flex:1;height:18px;border-radius:6px;background:#f2f3f8;font-size:10.5px;color:var(--mut);line-height:18px;padding-left:8px}
+.mock .hero-img{position:relative;height:150px;background:url(img/mezze.jpg) center/cover}
+.mock .hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,18,48,.75),transparent 70%)}
+.mock .hero-img b{position:absolute;z-index:1;left:16px;bottom:16px;color:#fff;font:800 22px/1 var(--f);font-stretch:115%;letter-spacing:-.03em;max-width:8ch}
+.mock .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+.mock .cols div{height:54px;border-radius:10px;background:#f2f3f8}
+.mock .cols div:nth-child(2){background:#fff4cf}
+.chatmock{width:70%;background:#fff;border-radius:20px;box-shadow:0 40px 70px -30px rgba(11,18,48,.45),0 0 0 1px rgba(11,18,48,.06);padding:16px;display:flex;flex-direction:column;gap:9px;font-size:13.5px;line-height:1.45}
+.chatmock .hd{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid #eceef4;margin-bottom:4px}
+.chatmock .hd i{width:30px;height:30px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.chatmock .hd b{font-size:13px;display:block}.chatmock .hd small{color:#1f9d68;font-size:11.5px}
+.cb{max-width:84%;padding:9px 13px;border-radius:15px;background:var(--paper);align-self:flex-start;border-bottom-left-radius:5px}
+.cu{max-width:80%;padding:9px 13px;border-radius:15px;background:var(--ink);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.slots{display:flex;gap:6px;flex-wrap:wrap}
+.slots span{padding:6px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+.slots span.s{background:var(--c);border-color:var(--c);color:#fff}
+.ok{display:flex;align-items:center;gap:8px;font-weight:600;color:#1f7a54}
+.flow{width:82%;display:grid;gap:14px}
+.node{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 24px 50px -28px rgba(11,18,48,.45),0 0 0 1px rgba(11,18,48,.06);font-size:14px}
+.node i{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;font-style:normal}
+.node b{display:block;font-size:14px}.node span{color:var(--mut);font-size:12.5px}
+.node:nth-child(2){margin-left:12%}.node:nth-child(3){margin-left:24%}
+.svc-list{border-top:1.5px solid var(--text)}
+.svc{border-bottom:1px solid var(--line)}
+.svc-btn{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:6px 28px;align-items:center;padding:clamp(28px,3.2vw,40px) 0}
+.svc-btn:focus-visible{outline:2px solid var(--c);outline-offset:4px;border-radius:12px}
+.svc h3{font-size:clamp(28px,3.3vw,50px);font-weight:700;font-stretch:115%;transition:transform .6s var(--ease),color .4s}
+.svc .desc{grid-column:1;color:var(--mut);font-size:16.5px;margin:6px 0 0;transition:transform .6s var(--ease)}
+.svc .plus{grid-column:2;grid-row:1/3;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);position:relative;transition:background .35s,border-color .35s,transform .6s var(--ease)}
+.svc .plus::before,.svc .plus::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:1.5px;margin:-.75px 0 0 -8px;background:var(--text);transition:transform .5s var(--ease),background .3s}
+.svc .plus::after{transform:rotate(90deg)}
+.svc:hover h3,.svc.active h3{transform:translateX(12px)}
+.svc:hover .desc,.svc.active .desc{transform:translateX(12px)}
+.svc.active .plus,.svc:hover .plus{background:var(--ink);border-color:var(--ink)}
+.svc.active .plus::before,.svc.active .plus::after,.svc:hover .plus::before,.svc:hover .plus::after{background:#fff}
+.svc.open .plus{transform:rotate(180deg)}
+.svc.open .plus::after{transform:rotate(0)}
+.svc .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
+.svc .more > div{overflow:hidden}
+.svc .more ul{list-style:none;margin:0;padding:0 0 32px 12px;display:flex;flex-wrap:wrap;gap:8px}
+.svc .more li{border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:14.5px;background:var(--paper)}
+.svc.open .more{grid-template-rows:1fr}
+.svc .soon{font:600 12.5px var(--f);font-stretch:100%;letter-spacing:0;vertical-align:middle;margin-left:10px;padding:5px 11px;border-radius:999px;background:var(--y);color:var(--ink);white-space:nowrap}
+.svc-note{margin-top:28px;color:var(--mut);font-size:15px}
+
+/* ---------- work ---------- */
+.work{background:var(--ink);color:#fff;z-index:4;overflow:hidden}
+.work::before{content:"";position:absolute;width:70vw;height:70vw;left:-30vw;top:-20vw;border-radius:50%;background:radial-gradient(circle,rgba(18,176,230,.16),transparent 60%);pointer-events:none}
+.work::after{content:"";position:absolute;width:60vw;height:60vw;right:-25vw;bottom:0;border-radius:50%;background:radial-gradient(circle,rgba(238,58,134,.12),transparent 60%);pointer-events:none}
+.work .wrap{position:relative;z-index:1}
+.work-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px 80px;align-items:end;margin-bottom:clamp(56px,7vw,104px)}
+.work-head .h2 .cond{display:block;font-size:1.25em;line-height:.9;color:var(--y)}
+.work-head p{color:#c3c8e2;margin:0;font-size:18px;max-width:26em}
+.cases{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(20px,2.4vw,36px)}
+.case{grid-column:span 6;text-decoration:none;display:block;position:relative}
+.case.wide{grid-column:1/-1}
+.case.c3{margin-top:clamp(0px,9vw,140px)}
+.browser{position:relative;border-radius:22px;background:var(--ink2);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 50px 100px -40px rgba(0,0,0,.8);transition:transform .8s var(--ease),box-shadow .8s var(--ease)}
+.case:hover .browser{transform:translateY(-8px);box-shadow:0 0 0 1px rgba(255,255,255,.2),0 70px 120px -40px rgba(0,0,0,.9)}
+.browser .chrome{display:flex;align-items:center;gap:7px;padding:13px 16px;font-size:12.5px;color:var(--mut2)}
+.browser .chrome i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.14)}
+.browser .chrome span{margin:0 auto;padding:4px 16px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;gap:6px}
+.browser .chrome span::before{content:"";width:8px;height:9px;border:1.5px solid currentColor;border-radius:2px 2px 1px 1px;opacity:.7}
+.frame{position:relative;margin:0 8px 8px;border-radius:15px;overflow:hidden;aspect-ratio:16/10;background:var(--ink3)}
+.case.wide .frame{aspect-ratio:21/9}
+.scene{position:absolute;inset:0;transition:transform 1.4s var(--ease)}
+.case:hover .scene{transform:scale(1.045)}
+.scene img{width:100%;height:100%;object-fit:cover}
+.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,18,48,.55),transparent 45%);pointer-events:none}
+.chip{position:absolute;z-index:2;left:18px;top:18px;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(11,18,48,.6);backdrop-filter:blur(10px);font-size:13px;color:#fff}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.bubble{position:absolute;z-index:2;right:18px;bottom:18px;max-width:min(320px,70%);background:#fff;color:var(--ink);padding:12px 16px;border-radius:16px 16px 4px 16px;font-size:14px;line-height:1.45;box-shadow:0 20px 40px -10px rgba(0,0,0,.5);transition:transform .7s var(--spring)}
+.case:hover .bubble{transform:translateY(-6px)}
+.bubble small{display:block;color:var(--mut);font-size:12px;margin-bottom:2px}
+.view{position:absolute;z-index:3;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:var(--y);color:var(--ink);display:grid;place-items:center;text-align:center;font:700 14px/1.15 var(--f);transform:scale(0) rotate(-20deg);transition:transform .7s var(--spring)}
+.case:hover .view,.case:focus-visible .view{transform:none}
+/* phone overlapping the restaurant case */
+.phone{position:absolute;z-index:4;right:clamp(16px,5vw,80px);bottom:clamp(10px,3vw,40px);width:clamp(170px,17vw,240px);aspect-ratio:9/18.5;border-radius:34px;background:#05081a;padding:9px;box-shadow:0 50px 90px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.14);transform:translate3d(0,var(--para,0),0) rotate(4deg);transition:rotate .8s var(--ease)}
+.case:hover .phone{rotate:-3deg}
+.phone .scr{height:100%;border-radius:26px;background:var(--paper);overflow:hidden;display:flex;flex-direction:column;color:var(--ink)}
+.phone .ph{background:var(--ink);color:#fff;padding:22px 12px 10px;font-size:11.5px;display:flex;align-items:center;gap:8px}
+.phone .ph i{width:22px;height:22px;border-radius:50%;background:url(img/grill-hero.jpg) center/cover}
+.phone .ph small{display:block;color:#8fe3c0;font-size:10px}
+.phone .pl{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:7px;font-size:11px;line-height:1.35;justify-content:flex-end}
+.phone .cb,.phone .cu{padding:7px 10px;border-radius:12px;max-width:88%}
+.phone .cb{background:#fff}
+.phone .slots span{font-size:10px;padding:4px 8px}
+.case-meta{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 20px;padding:26px 6px 0}
+.case-meta h3{font-size:clamp(24px,2.3vw,34px);font-weight:700;font-stretch:112%}
+.case-meta .tags{display:flex;gap:8px}
+.case-meta .tags span{font-size:13px;color:#c3c8e2;border:1px solid var(--dline);border-radius:999px;padding:5px 12px}
+.case.wide .case-meta{max-width:calc(100% - clamp(200px,24vw,340px))}
+/* designed scenes used until photos exist */
+.salon-scene{background:radial-gradient(90% 120% at 85% 0%,#ffd7e8 0,#f5a8c9 35%,#8c1d57 75%,#3a0b26 100%)}
+.realty-scene{background:linear-gradient(180deg,#0e2a44 0%,#1d4f73 50%,#e4a46c 100%)}
+
+/* ---------- process (yellow sheet) ---------- */
+.process{background:var(--y);color:var(--ink);z-index:5}
+.process-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 80px;align-items:end}
+.process-head p{margin:0;font-size:18px;color:#3b3a2a;max-width:24em}
+.process .slug{color:#5b5320}
+.steps{list-style:none;padding:0;margin:clamp(64px,8vw,120px) 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(11,18,48,.15)}
+.steps::after{content:"";position:absolute;left:0;top:0;height:2px;width:calc(var(--prog,0) * 100%);background:var(--ink)}
+.steps li{position:relative;padding:44px 32px 0 0}
+.steps li::before{content:"";position:absolute;left:0;top:-7px;width:16px;height:16px;border-radius:50%;background:var(--y);border:2px solid var(--ink);transition:background .5s,transform .5s var(--spring)}
+.steps li.lit::before{background:var(--ink);transform:scale(1.15)}
+.steps .n{display:block;font:900 clamp(64px,7vw,112px)/.8 var(--f);font-stretch:62%;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1.5px var(--ink);margin-bottom:28px;transition:color .6s}
+.steps li.lit .n{color:var(--ink)}
+.steps .when{display:inline-block;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:rgba(11,18,48,.08);margin-bottom:16px}
+.steps h3{font-size:clamp(22px,1.9vw,28px);font-weight:800;font-stretch:112%;margin-bottom:12px;letter-spacing:-.025em}
+.steps p{color:#3b3a2a;font-size:16px;margin:0}
+
+/* ---------- pricing ---------- */
+.pricing{background:var(--paper);z-index:6}
+.price-head{display:flex;justify-content:space-between;align-items:end;gap:32px 80px;flex-wrap:wrap}
+.price-head p{margin:0;color:var(--mut);font-size:17px;max-width:24em}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.6vw,24px);margin-top:clamp(64px,8vw,112px);align-items:stretch}
+.plan{position:relative;isolation:isolate;border-radius:28px;padding:clamp(28px,2.6vw,40px);display:flex;flex-direction:column;background:var(--white);box-shadow:0 0 0 1px var(--line);transition:transform .7s var(--ease),box-shadow .7s var(--ease)}
+.plan:hover{transform:translateY(-6px);box-shadow:0 0 0 1px var(--line),0 40px 70px -40px rgba(11,18,48,.35)}
+.plan.feat{background:var(--ink);color:#fff;box-shadow:0 60px 100px -40px rgba(11,18,48,.6);overflow:hidden;margin-top:-28px;margin-bottom:-28px}
+.plan.feat::before{content:"";position:absolute;z-index:-1;width:520px;height:520px;right:-240px;top:-260px;border-radius:50%;background:conic-gradient(from 90deg,var(--c),#0e6f9a,var(--y),var(--c));opacity:.32;filter:blur(70px);animation:spin 20s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.plan h3{font-size:23px;font-stretch:112%;letter-spacing:-.025em;margin-bottom:8px}
+.plan .for{color:var(--mut);font-size:15px;margin:0 0 40px;min-height:3em}
+.plan.feat .for{color:#c3c8e2}
+.plan .price{display:flex;align-items:flex-start;font:900 clamp(72px,7vw,112px)/.85 var(--f);font-stretch:62%;letter-spacing:-.02em}
+.plan .price sup{font-size:.36em;font-stretch:100%;font-weight:600;margin:.12em 6px 0 0;line-height:1}
+.plan .per{color:var(--mut);font-size:14px;margin-top:12px}
+.plan.feat .per{color:#c3c8e2}
+.plan ul{list-style:none;margin:32px 0 36px;padding:26px 0 0;border-top:1px solid var(--line);display:grid;gap:13px;flex:1;align-content:start;font-size:16px}
+.plan.feat ul{border-color:var(--dline)}
+.plan li{display:flex;gap:12px;line-height:1.45}
+.plan li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%230b1230' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 9.3 2.3 2.2 4.7-5'/%3E%3C/svg%3E") center/18px no-repeat}
+.plan.feat li::before{background-color:var(--y)}
+.plan .tag{align-self:flex-start;margin-bottom:18px;font-size:13px;font-weight:600;padding:6px 13px;border-radius:999px;background:var(--y);color:var(--ink)}
+/* care: a tear-off ticket */
+.care{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:20px 40px;margin-top:clamp(56px,6vw,80px);padding:30px clamp(28px,3vw,44px);border-radius:24px;background:var(--white);box-shadow:0 0 0 1px var(--line)}
+.care .stub{font:900 clamp(40px,4vw,60px)/.9 var(--f);font-stretch:62%;padding-right:clamp(24px,3vw,44px);border-right:2px dashed var(--line);letter-spacing:-.01em}
+.care .stub small{display:block;font:500 13px var(--f);color:var(--mut);margin-top:6px}
+.care p{margin:0;color:var(--mut)}.care b{color:var(--text)}
+.terms{color:var(--mut);font-size:15px;margin-top:22px;display:flex;gap:10px}
+.terms::before{content:"";width:8px;height:8px;margin-top:.6em;border-radius:50%;background:var(--ok);flex:none}
+
+/* ---------- faq + contact ---------- */
+.contact{background:var(--white);z-index:7}
+.contact .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(48px,7vw,120px);align-items:start}
+.faq{margin-top:56px;border-top:1.5px solid var(--text)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 0;font-weight:600;font-size:19px;letter-spacing:-.01em;transition:color .3s}
+summary:hover{color:#0c79a3}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' stroke='%230b1230' stroke-width='1.5'%3E%3Cpath d='M11 17h12M17 11v12'/%3E%3C/svg%3E") center/34px no-repeat;transition:transform .5s var(--ease),background-color .3s}
+details[open] summary::after{transform:rotate(135deg);background-color:var(--y);border-color:var(--y)}
+details .ans{overflow:hidden}
+details p{color:var(--mut);margin:-6px 0 26px;max-width:40em}
+.form{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);color:#fff;border-radius:32px;padding:clamp(30px,3.6vw,56px);box-shadow:0 60px 100px -50px rgba(11,18,48,.7)}
+.form::before{content:"";position:absolute;z-index:-1;width:440px;height:440px;left:-200px;bottom:-240px;border-radius:50%;background:radial-gradient(circle,rgba(18,176,230,.45),transparent 65%)}
+.form::after{content:"";position:absolute;z-index:-1;width:360px;height:360px;right:-160px;top:-180px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,63,.28),transparent 65%)}
+.form h2{font-size:clamp(36px,3.8vw,58px);margin-bottom:14px}
+.form > p{color:#c3c8e2;margin-bottom:36px}
+.form form{display:grid;gap:26px}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.field{position:relative;display:block}
+.field span{display:block;font-size:13px;font-weight:500;color:var(--mut2);margin-bottom:4px;transition:color .3s}
+.field:focus-within span{color:var(--c)}
+.field input,.field select,.field textarea{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.22);color:#fff;font:400 17px var(--f);padding:10px 0 12px;border-radius:0;transition:border-color .3s;appearance:none;-webkit-appearance:none}
+.field select{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%239ca2c2' stroke-width='1.6'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") right 4px center no-repeat;cursor:pointer}
+.field select option{color:var(--ink)}
+.field::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,var(--c),var(--m),var(--y));transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.field:focus-within::after{transform:none}
+.field input::placeholder,.field textarea::placeholder{color:#6a7099}
+.field textarea{min-height:96px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none}
+.form .btn{justify-self:start;margin-top:6px}
+.form .note{font-size:14px;color:var(--mut2);margin:0}
+
+/* ---------- footer ---------- */
+footer{position:relative;background:var(--ink);color:#c3c8e2;padding:clamp(120px,12vw,180px) 0 32px;overflow:hidden;z-index:8;border-radius:var(--r-sheet) var(--r-sheet) 0 0;margin-top:calc(var(--r-sheet) * -1)}
+footer::before{content:"";position:absolute;width:80vw;height:50vw;left:10vw;top:-20vw;border-radius:50%;background:radial-gradient(circle,rgba(18,176,230,.14),transparent 60%);pointer-events:none}
+.foot-cta{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:32px;padding-bottom:clamp(64px,8vw,112px)}
+.foot-cta h2{font-size:clamp(46px,7.4vw,124px);color:#fff;line-height:.92;letter-spacing:-.045em}
+.foot-cta h2 .cond{font-size:1.2em}
+.foot-cta .side{display:grid;gap:20px;justify-items:start}
+.foot-cta .side a.mail{color:#fff;font-size:18px;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:2px;transition:border-color .3s}
+.foot-cta .side a.mail:hover{border-color:var(--y)}
+.wordmark{position:relative;margin:0 0 clamp(28px,4vw,48px);user-select:none;--dot:var(--blue)}
+.wordmark svg{display:block;width:100%;height:auto;overflow:visible}
+.wordmark .o{fill:transparent;stroke:rgba(255,255,255,.2);stroke-width:.14}
+.wordmark .f{opacity:0;transition:opacity .6s}
+.wordmark:hover .f{opacity:1}
+.foot-logo{display:block;color:#fff;flex:none}
+.foot-logo svg{display:block;height:26px;width:auto;overflow:visible}
+.foot-bottom{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;justify-content:space-between;border-top:1px solid var(--dline);padding-top:24px;font-size:14px}
+.foot-bottom nav{display:flex;gap:24px;flex-wrap:wrap}
+.foot-bottom a{text-decoration:none}.foot-bottom a:hover{color:#fff}
+
+/* ---------- chat widget ---------- */
+.launcher{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;align-items:center;gap:12px;padding:7px 20px 7px 7px;border-radius:999px;border:0;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 18px 50px -12px rgba(11,18,48,.55),0 0 0 1px rgba(11,18,48,.06);font:600 15px var(--f);transition:transform .5s var(--ease),opacity .4s}
+.launcher:hover{transform:translateY(-3px)}
+.launcher .orb{width:44px;height:44px;border-radius:50%;background:var(--ink);display:grid;place-items:center;position:relative}
+.launcher .orb::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid #fff}
+.launcher.away{transform:translateY(120px);opacity:0;pointer-events:none}
+.launcher.hide{transform:scale(.6);opacity:0;pointer-events:none}
+.chat{position:fixed;right:24px;bottom:24px;z-index:61;width:min(400px,calc(100vw - 32px));height:min(640px,calc(100svh - 48px));background:#fff;color:var(--ink);border-radius:28px;box-shadow:0 40px 100px -20px rgba(11,18,48,.6),0 0 0 1px rgba(11,18,48,.06);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom right;transform:scale(.9) translateY(20px);opacity:0;pointer-events:none;transition:transform .5s var(--ease),opacity .3s}
+.chat.open{transform:none;opacity:1;pointer-events:auto}
+.chat-head{position:relative;overflow:hidden;background:var(--ink);color:#fff;padding:20px 18px 20px 20px;display:flex;align-items:center;gap:12px}
+.chat-head::before{content:"";position:absolute;width:240px;height:240px;right:-80px;top:-150px;border-radius:50%;background:radial-gradient(circle,rgba(18,176,230,.45),transparent 65%)}
+.chat-head > *{position:relative}
+.chat-head .orb{width:42px;height:42px;border-radius:50%;background:var(--ink3);display:grid;place-items:center;flex:none}
+.chat-head b{display:block;font-size:15px}
+.chat-head small{font-size:13px;color:#8fe3c0}
+.chat-head button{margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:18px;line-height:1;transition:background .3s,transform .4s var(--ease)}
+.chat-head button:hover{background:rgba(255,255,255,.2);transform:rotate(90deg)}
+.log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px;background:var(--paper)}
+.msg{max-width:86%;padding:11px 15px;border-radius:18px;font-size:15px;line-height:1.5;white-space:pre-line;animation:msg .4s var(--ease)}
+@keyframes msg{from{opacity:0;transform:translateY(8px)}}
+.bot{background:#fff;align-self:flex-start;border-bottom-left-radius:6px;box-shadow:0 1px 0 rgba(11,18,48,.05)}
+.me{background:var(--ink);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.msg a{color:#0c79a3;font-weight:600}
+.typing{display:inline-flex;gap:4px;padding:4px 0}.typing i{width:6px;height:6px;border-radius:50%;background:var(--mut2);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.quick{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 0;background:#fff}
+.quick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--ink);transition:border-color .3s,background .3s}
+.quick button:hover{border-color:var(--ink);background:var(--paper)}
+.chat form{display:flex;gap:8px;padding:12px 16px 16px;background:#fff}
+.chat input{flex:1;border:1px solid var(--line);border-radius:999px;padding:12px 16px;font:16px var(--f);color:var(--ink);transition:border-color .3s}
+.chat input:focus{outline:none;border-color:var(--c)}
+.chat form button{width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none;transition:background .3s}
+.chat form button:hover{background:#0c79a3}
+.powered{text-align:center;font-size:11.5px;color:var(--mut);padding:0 0 10px;background:#fff}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  nav.main,header .bar > .btn{display:none}
+  .menu-btn{display:grid}
+  header .bar{height:60px;padding:0 6px 0 16px}
+  header.solid .bar{max-width:none}
+  .menu-btn{width:44px;height:44px}
+  .menu-open header .bar{background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none}
+  .about .top,.work-head,.process-head,.contact .grid{grid-template-columns:1fr}
+  .about .aside{max-width:34em}
+  .colorbar{grid-template-columns:1fr 1fr}
+  .sw:nth-child(2){border-right:0}.sw:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .svc-grid{grid-template-columns:1fr}
+  .svc-left{position:static}
+  .stage{display:none}
+  .steps{grid-template-columns:1fr 1fr;row-gap:56px}
+  .steps::before,.steps::after{display:none}
+  .steps li{padding-top:0}.steps li::before{display:none}
+  .plans{grid-template-columns:1fr;max-width:560px}
+  .plan.feat{margin:0}
+  .hero-foot{grid-template-columns:1fr}
+  .fl.f2{display:none}
+  .fl.f1{right:4%;top:20%}
+  .fl.f3{display:none}
+}
+@media (max-width:760px){
+  .logo .lg-full{display:none}.logo .lg-compact{display:block}
+  .logo svg{height:27px}
+  body{font-size:16.5px}
+  .reg.tr,.reg.tl{top:92px}
+  .reg.bl,.reg.br{display:none}
+  .hero .wrap{padding-top:300px}
+  .hero h1{font-size:clamp(46px,14.5vw,88px)}
+  .hero .meta span+span{display:none}
+  .hero::after{background:linear-gradient(0deg,rgba(11,18,48,.97) 0,rgba(11,18,48,.75) 45%,transparent 75%)}
+  .fl.f1{right:auto;left:clamp(20px,4.4vw,64px);top:128px}
+  .f1 > div{width:230px}
+  .scroll-cue{display:none}
+  .hero-foot .ctas{flex-direction:column;align-items:stretch}
+  .hero-foot .btn{justify-content:space-between}
+  .hero-foot .btn.ghost{justify-content:center}
+  .ribbon .band{padding:14px 0}
+  .ribbon .band.b2{padding:11px 0}
+  .colorbar{grid-template-columns:1fr}
+  .sw{min-height:0;padding:70px 22px 26px;border-right:0;border-bottom:1px solid var(--line)}
+  .sw .tint{top:28px;left:22px}
+  .sw:last-child{border-bottom:0}
+  .svc-btn{grid-template-columns:minmax(0,1fr) 44px}
+  .svc .plus{width:44px;height:44px}
+  .svc:hover h3,.svc.active h3,.svc:hover .desc,.svc.active .desc{transform:none}
+  .svc .more ul{padding-left:0}
+  .case,.case.wide{grid-column:1/-1}
+  .case.c3{margin-top:0}
+  .case.wide .frame,.frame{aspect-ratio:4/3}
+  .case.wide .case-meta{max-width:none}
+  .phone{display:none}
+  .bubble{display:none}
+  .view{display:none}
+  .cases{row-gap:48px}
+  .steps{grid-template-columns:1fr;row-gap:44px}
+  .steps .n{font-size:84px;margin-bottom:18px}
+  .care{grid-template-columns:1fr}
+  .care .stub{border-right:0;border-bottom:2px dashed var(--line);padding:0 0 18px}
+  .form .row{grid-template-columns:1fr}
+  .form{border-radius:26px}
+  .foot-cta{grid-template-columns:1fr}
+  .launcher span:not(.orb){display:none}.launcher{padding:7px;right:16px;bottom:16px}
+  summary{font-size:17.5px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1!important;transform:none!important}
+  .wipe{clip-path:none!important}
+  .hero h1 .line > span{transform:none!important}
+  .hero-foot,.hero .meta,.fl,.scroll-cue{opacity:1!important}
+  .floats{transform:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="regmark" viewBox="0 0 30 30"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="15" cy="15" r="7.5"/><circle cx="15" cy="15" r="3" fill="currentColor" stroke="none" opacity=".6"/><path d="M15 0v30M0 15h30"/></g></symbol>
+  <symbol id="arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="print" viewBox="0 0 44 44"><path d="M16 6H25C37.92 6 44 12.08 44 25C44 37.92 37.92 44 25 44H6V16H16ZM16 16V34H25C30.94 34 34 30.94 34 25C34 19.06 30.94 16 25 16H16Z" fill="#fff" fill-rule="evenodd"/><rect width="10" height="10" fill="#2f6bff"/></symbol>
+  <defs>
+    <path id="dp-d" d="M16 6H25C37.92 6 44 12.08 44 25C44 37.92 37.92 44 25 44H6V16H16ZM16 16V34H25C30.94 34 34 30.94 34 25C34 19.06 30.94 16 25 16H16Z" fill-rule="evenodd"/>
+    <g id="dp-word"><path d="M2.79 36.66V13.3H14.28Q18.33 13.3 21.22 14.61Q24.11 15.92 25.65 18.51Q27.2 21.09 27.2 25Q27.2 28.84 25.65 31.44Q24.11 34.04 21.22 35.35Q18.33 36.66 14.28 36.66ZM8.94 31.9H14.04Q15.64 31.9 16.9 31.48Q18.16 31.05 19.04 30.24Q19.92 29.42 20.4 28.23Q20.88 27.04 20.88 25.48V24.49Q20.88 22.93 20.4 21.72Q19.92 20.51 19.04 19.71Q18.16 18.91 16.9 18.49Q15.64 18.06 14.04 18.06H8.94Z"/><path d="M30.91 36.66V18.74H36.52V36.66Z"/><rect x="30.91" y="9.9" width="5.61" height="5.61"/><path d="M43.83 43.43Q42.5 43.43 41.36 42.94Q40.22 42.44 39.54 41.49Q38.86 40.54 38.86 39.14Q38.86 37.75 39.76 36.75Q40.66 35.74 42.02 35.23Q41.04 34.72 40.55 33.91Q40.05 33.09 40.05 32.11Q40.05 30.71 41.04 29.74Q42.02 28.77 43.55 28.5Q42.23 27.75 41.43 26.61Q40.63 25.48 40.63 24.12Q40.63 22.04 41.82 20.77Q43.01 19.49 45.17 18.91Q47.33 18.34 50.25 18.34Q51.34 18.34 52.31 18.44Q53.28 18.54 54.09 18.71Q55.62 17.93 56.29 17.04Q56.95 16.16 57.02 15.55H62.12Q62.12 16.87 61.59 17.81Q61.06 18.74 60.1 19.34Q59.13 19.93 57.77 20.24Q58.75 20.95 59.31 21.96Q59.87 22.96 59.87 24.15Q59.87 26.12 58.82 27.41Q57.77 28.71 55.88 29.34Q53.99 29.96 51.41 29.96H47.67Q46.68 29.96 46.19 30.27Q45.7 30.58 45.7 31.12Q45.7 31.63 46.16 31.97Q46.61 32.31 47.67 32.31H56.61Q59.26 32.31 60.66 33.81Q62.05 35.3 62.05 37.61Q62.05 39.35 61.12 40.66Q60.18 41.97 58.62 42.7Q57.05 43.43 55.15 43.43ZM46.31 39.99H54.43Q54.98 39.99 55.44 39.79Q55.9 39.59 56.15 39.18Q56.41 38.77 56.41 38.23Q56.41 37.38 55.85 36.92Q55.28 36.46 54.5 36.46H46.38Q45.56 36.46 45 36.92Q44.44 37.38 44.44 38.19Q44.44 39.01 44.97 39.5Q45.49 39.99 46.31 39.99ZM50.25 26.67Q52.16 26.67 53.23 26.05Q54.3 25.44 54.3 24.15Q54.3 22.86 53.23 22.25Q52.16 21.63 50.25 21.63Q48.38 21.63 47.31 22.25Q46.24 22.86 46.24 24.15Q46.24 25.03 46.72 25.59Q47.19 26.16 48.09 26.41Q48.99 26.67 50.25 26.67Z"/><path d="M64.12 36.66V18.74H69.73V36.66Z"/><rect x="64.12" y="9.9" width="5.61" height="5.61"/><path d="M81.29 37.07Q79.32 37.07 78 36.53Q76.67 35.98 76.02 34.83Q75.38 33.67 75.38 31.8V22.76H72.42V18.74H75.58L76.7 13.47H80.99V18.74H85.27V22.76H80.99V30.78Q80.99 31.87 81.45 32.46Q81.91 33.06 83.23 33.06H85.27V36.49Q84.83 36.63 84.1 36.78Q83.37 36.93 82.62 37Q81.87 37.07 81.29 37.07Z"/><path d="M94.42 37.07Q93.06 37.07 91.8 36.83Q90.54 36.59 89.56 36.03Q88.57 35.47 88.01 34.45Q87.45 33.43 87.45 31.87Q87.45 29.83 88.45 28.6Q89.45 27.38 91.34 26.75Q93.23 26.12 95.8 25.92Q98.36 25.71 101.49 25.71V24.86Q101.49 23.91 101.07 23.32Q100.64 22.72 99.79 22.43Q98.94 22.14 97.58 22.14Q96.49 22.14 95.61 22.35Q94.72 22.55 94.21 22.94Q93.7 23.33 93.7 23.91V24.22H88.13Q88.09 24.08 88.09 23.95Q88.09 23.81 88.09 23.64Q88.09 22.04 89.22 20.85Q90.34 19.66 92.5 19Q94.66 18.34 97.78 18.34Q100.74 18.34 102.82 18.93Q104.89 19.53 106 20.82Q107.1 22.11 107.1 24.22V31.77Q107.1 32.38 107.39 32.72Q107.68 33.06 108.22 33.06H109.72V36.46Q109.31 36.63 108.41 36.85Q107.51 37.07 106.39 37.07Q104.99 37.07 104.07 36.75Q103.16 36.42 102.66 35.85Q102.17 35.27 101.97 34.55H101.73Q100.91 35.3 99.82 35.88Q98.74 36.46 97.39 36.76Q96.05 37.07 94.42 37.07ZM96.15 33.23Q97 33.23 97.94 33.01Q98.87 32.79 99.67 32.38Q100.47 31.97 100.98 31.32Q101.49 30.68 101.49 29.86V28.81Q98.7 28.81 96.82 29.08Q94.93 29.35 93.99 29.93Q93.06 30.51 93.06 31.46Q93.06 32.14 93.48 32.53Q93.91 32.92 94.62 33.08Q95.34 33.23 96.15 33.23Z"/><path d="M111.76 36.66V12.05H117.37V36.66Z"/><path d="M122.09 36.66V13.3H137.6Q139.94 13.3 141.66 14.29Q143.38 15.28 144.3 17.01Q145.21 18.74 145.21 21.09Q145.21 23.4 144.26 25.17Q143.31 26.94 141.59 27.92Q139.88 28.91 137.5 28.91H128.25V36.66ZM128.25 24.18H136Q137.56 24.18 138.38 23.37Q139.2 22.55 139.2 21.09Q139.2 20.1 138.82 19.44Q138.45 18.78 137.75 18.4Q137.05 18.03 136 18.03H128.25Z"/><path d="M147.97 36.66V18.74H152.52L152.93 21.67H153.2Q153.65 20.68 154.34 19.92Q155.04 19.15 156.01 18.73Q156.98 18.3 158.13 18.3Q158.78 18.3 159.34 18.4Q159.9 18.51 160.31 18.68V23.37H158Q156.84 23.37 156.01 23.73Q155.18 24.08 154.63 24.73Q154.09 25.37 153.83 26.24Q153.58 27.11 153.58 28.16V36.66Z"/><path d="M162.55 36.66V18.74H168.16V36.66Z"/><rect x="162.55" y="9.9" width="5.61" height="5.61" style="fill:var(--dot,currentColor)"/><path d="M172.31 36.66V18.74H176.87L177.28 21.53H177.55Q178.4 20.41 179.49 19.71Q180.57 19.02 181.85 18.68Q183.12 18.34 184.45 18.34Q186.73 18.34 188.28 19.1Q189.82 19.87 190.64 21.41Q191.45 22.96 191.45 25.34V36.66H185.81V26.16Q185.81 25.27 185.57 24.61Q185.33 23.95 184.89 23.52Q184.45 23.1 183.79 22.89Q183.12 22.69 182.31 22.69Q181.08 22.69 180.1 23.21Q179.11 23.74 178.52 24.66Q177.92 25.58 177.92 26.8V36.66Z"/><path d="M202.91 37.07Q200.94 37.07 199.61 36.53Q198.29 35.98 197.64 34.83Q197 33.67 197 31.8V22.76H194.04V18.74H197.2L198.32 13.47H202.61V18.74H206.89V22.76H202.61V30.78Q202.61 31.87 203.07 32.46Q203.52 33.06 204.85 33.06H206.89V36.49Q206.45 36.63 205.72 36.78Q204.99 36.93 204.24 37Q203.49 37.07 202.91 37.07Z"/></g>
+    <g id="dp-agency"><path d="M0.11 36.66 3.58 28.16H5.53L9.01 36.66H7.32L6.58 34.81H2.44L1.71 36.66ZM2.96 33.5H6.05L5.13 31.14Q5.08 31.02 5.01 30.82Q4.94 30.62 4.85 30.38Q4.76 30.14 4.68 29.9Q4.6 29.67 4.55 29.51H4.48Q4.39 29.76 4.28 30.08Q4.17 30.4 4.06 30.69Q3.96 30.98 3.88 31.16Z"/><path d="M16.38 36.81Q14.3 36.81 13.18 35.74Q12.05 34.68 12.05 32.41Q12.05 30.92 12.59 29.95Q13.12 28.97 14.14 28.49Q15.15 28.01 16.58 28.01Q17.46 28.01 18.21 28.19Q18.96 28.38 19.52 28.76Q20.09 29.14 20.4 29.71Q20.71 30.29 20.71 31.07H19.12Q19.12 30.62 18.92 30.29Q18.72 29.97 18.38 29.75Q18.03 29.53 17.58 29.43Q17.12 29.32 16.63 29.32Q15.91 29.32 15.36 29.5Q14.81 29.68 14.43 30.05Q14.05 30.41 13.86 30.97Q13.66 31.53 13.66 32.28V32.55Q13.66 33.57 13.99 34.23Q14.31 34.88 14.94 35.19Q15.56 35.5 16.47 35.5Q17.31 35.5 17.91 35.26Q18.51 35.03 18.84 34.58Q19.16 34.13 19.16 33.49V33.38H16.26V32.09H20.71V36.66H19.62L19.47 35.67Q19.1 36.05 18.63 36.31Q18.17 36.56 17.61 36.69Q17.05 36.81 16.38 36.81Z"/><path d="M25.13 36.66V28.16H32.05V29.48H26.68V31.65H31.48V32.98H26.68V35.34H32.14V36.66Z"/><path d="M36.34 36.66V28.16H37.83L41.74 33.23Q41.81 33.31 41.92 33.46Q42.04 33.61 42.14 33.75Q42.23 33.9 42.3 34H42.36Q42.36 33.81 42.36 33.61Q42.36 33.4 42.36 33.21V28.16H43.86V36.66H42.4L38.46 31.54Q38.33 31.37 38.15 31.12Q37.98 30.87 37.91 30.75H37.83Q37.83 30.92 37.84 31.13Q37.84 31.34 37.84 31.57V36.66Z"/><path d="M52.25 36.81Q50.89 36.81 49.93 36.34Q48.97 35.87 48.47 34.89Q47.96 33.92 47.96 32.41Q47.96 30.19 49.09 29.1Q50.22 28.01 52.25 28.01Q53.37 28.01 54.26 28.37Q55.14 28.74 55.66 29.46Q56.18 30.19 56.18 31.31H54.6Q54.6 30.65 54.3 30.21Q54 29.78 53.47 29.55Q52.95 29.32 52.27 29.32Q51.39 29.32 50.78 29.66Q50.17 29.99 49.87 30.64Q49.58 31.29 49.58 32.27V32.55Q49.58 33.54 49.87 34.19Q50.17 34.84 50.77 35.17Q51.37 35.5 52.27 35.5Q52.99 35.5 53.52 35.27Q54.06 35.05 54.36 34.61Q54.65 34.17 54.65 33.52H56.18Q56.18 34.63 55.67 35.36Q55.16 36.09 54.27 36.45Q53.38 36.81 52.25 36.81Z"/><path d="M62.67 36.66V33.19L59.23 28.16H61.05L63.46 31.81H63.54L65.93 28.16H67.65L64.23 33.19V36.66Z"/></g>
+  </defs>
+</svg>
+
+<header id="hdr">
+  <div class="hdr-wrap">
+    <div class="bar">
+      <a class="logo" href="#top" aria-label="DigitalPrint Agency, home">
+        <svg class="lg-full" viewBox="0 0 357.37 44" aria-hidden="true"><use href="#dp-d" fill="currentColor"/><rect class="mk-px" width="10" height="10"/><use href="#dp-word" x="59" fill="currentColor"/><rect x="278.08" y="13.34" width="1.1" height="23.32" fill="#3a4370"/><use href="#dp-agency" x="289.58" fill="#9ca2c2"/></svg>
+        <svg class="lg-compact" viewBox="0 0 267.08 44" aria-hidden="true"><use href="#dp-d" fill="currentColor"/><rect class="mk-px" width="10" height="10"/><use href="#dp-word" x="59" fill="currentColor"/></svg>
+      </a>
+      <nav class="main" aria-label="Main">
+        <a href="#about">About</a><a href="#services">Services</a><a href="#work">Work</a><a href="#process">Process</a><a href="#pricing">Pricing</a>
+      </nav>
+      <a class="btn light sm" href="#contact">Start a project <span class="ic"><svg width="14" height="14"><use href="#arrow"/></svg></span></a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span><i></i><i></i></span></button>
+    </div>
+  </div>
+</header>
+<nav class="mobile-nav" id="mnav" aria-label="Mobile">
+  <a class="l" href="#about">About</a><a class="l" href="#services">Services</a><a class="l" href="#work">Work</a><a class="l" href="#process">Process</a><a class="l" href="#pricing">Pricing</a>
+  <a class="btn light" href="#contact">Book a free consultation <span class="ic"><svg width="14" height="14"><use href="#arrow"/></svg></span></a>
+  <small>hello@digitalprintagency.com</small>
+</nav>
+
+<main id="top">
+<section class="hero" aria-label="Introduction">
+  <span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span>
+  <div class="photo" id="heroPhoto" aria-hidden="true"></div>
+  <canvas id="mark" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <svg class="reg tl" aria-hidden="true"><use href="#regmark"/></svg><svg class="reg tr" aria-hidden="true"><use href="#regmark"/></svg>
+  <svg class="reg bl" aria-hidden="true"><use href="#regmark"/></svg><svg class="reg br" aria-hidden="true"><use href="#regmark"/></svg>
+
+  <div class="floats" id="floats" aria-hidden="true">
+    <div class="fl f1"><div><small>Olive House assistant</small>Friday, 7:00 p.m., table for 4. You're booked, Sarah. We'll text you a reminder.</div></div>
+    <div class="fl f2"><div><span class="tick"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg></span><p style="margin:0"><b>New booking</b><span>Balayage with Maya, Thu 2:00 p.m.</span></p></div></div>
+    <div class="fl f3"><div><div class="bar3"><i></i><i></i><i></i></div><img src="img/mezze.jpg" alt=""><div class="tx"><b>Olive House Grill</b><span></span><span></span></div></div></div>
+  </div>
+
+  <div class="wrap">
+    <div class="meta"><span><i></i>Taking new projects</span><span>Websites and AI assistants for local businesses</span></div>
+    <h1><span class="line l1"><span>We build</span></span><span class="line l2"><span>your digital</span></span><span class="line l3"><span>presence.</span></span></h1>
+    <div class="hero-foot">
+      <p>DigitalPrint is a web and AI agency. Designers, engineers and AI specialists work as one team to build websites that look premium, load fast and come with an assistant that answers your customers and takes bookings day and night.</p>
+      <div class="ctas">
+        <a class="btn light magnet" href="#contact">Book a free consultation <span class="ic"><svg width="14" height="14"><use href="#arrow"/></svg></span></a>
+        <button class="btn ghost" type="button" data-open-chat><span class="pulse"></span>Talk to our AI assistant</button>
+      </div>
+    </div>
+  </div>
+  <span class="scroll-cue" aria-hidden="true"></span>
+</section>
+
+<div class="ribbon" aria-label="Industries we work with">
+  <div class="band b2" aria-hidden="true"><div class="track">
+    <span>Websites</span><span>AI booking assistants</span><span>Support chatbots</span><span>Automation</span><span>Mobile-first</span><span>Basic SEO</span><span>Websites</span><span>AI booking assistants</span><span>Support chatbots</span><span>Automation</span><span>Mobile-first</span><span>Basic SEO</span>
+    <span>Websites</span><span>AI booking assistants</span><span>Support chatbots</span><span>Automation</span><span>Mobile-first</span><span>Basic SEO</span><span>Websites</span><span>AI booking assistants</span><span>Support chatbots</span><span>Automation</span><span>Mobile-first</span><span>Basic SEO</span>
+  </div></div>
+  <div class="band" aria-hidden="true"><div class="track">
+    <span>Restaurants</span><span>Hotels</span><span>Beauty salons</span><span>Dental clinics</span><span>Real estate</span><span>Spas</span><span>Cafés</span><span>Medical practices</span>
+    <span>Restaurants</span><span>Hotels</span><span>Beauty salons</span><span>Dental clinics</span><span>Real estate</span><span>Spas</span><span>Cafés</span><span>Medical practices</span>
+  </div></div>
+  <p class="sr">We work with restaurants, hotels, beauty salons, dental clinics, real estate agencies, spas, cafés and medical practices.</p>
+</div>
+
+<section class="about sheet" id="about">
+  <div class="wrap">
+    <div class="slug"><svg width="16" height="16" aria-hidden="true"><use href="#regmark"/></svg>Who we are</div>
+    <div class="top">
+      <p class="statement" id="statement">Most local businesses hire a designer, then a developer, then someone for the chatbot, and hope it fits together. We are all of them, working as one team.</p>
+      <div class="aside reveal">
+        <p>Your website is often the first thing a customer sees. We make sure it looks right, works fast, and answers back, even at 2 a.m.</p>
+        <a class="btn dark" href="#work">See what we build <span class="ic"><svg width="14" height="14"><use href="#arrow"/></svg></span></a>
+      </div>
+    </div>
+    <div class="colorbar reveal">
+      <div class="sw" style="--dc:var(--m)"><span class="tint"><i></i><i></i><i></i></span><h3>Design</h3><p>Layouts, type and imagery that make you look as good online as you are in person.</p></div>
+      <div class="sw" style="--dc:var(--c)"><span class="tint"><i></i><i></i><i></i></span><h3>Engineering</h3><p>Fast, secure, mobile-first code, built to rank on Google and load in a blink.</p></div>
+      <div class="sw" style="--dc:var(--y);--fc:var(--ink)"><span class="tint"><i></i><i></i><i></i></span><h3>AI assistants</h3><p>Chatbots trained on your menu, services and prices that answer and book in seconds.</p></div>
+      <div class="sw k" style="--dc:var(--ink)"><span class="tint"><i></i><i></i><i></i></span><h3>Automation</h3><p>Bookings saved, reminders sent and new leads pushed to your phone automatically.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="services sheet" id="services">
+  <div class="wrap svc-grid">
+    <div class="svc-left">
+      <div class="slug"><svg width="16" height="16" aria-hidden="true"><use href="#regmark"/></svg>Services</div>
+      <h2 class="h2">What we <span class="cond">build</span></h2>
+      <p>Start with one service or combine them. Every project includes hosting setup, basic SEO and a design that works on every screen.</p>
+      <div class="stage" aria-hidden="true">
+        <div class="sc on" data-sc="0">
+          <div class="mock"><div class="chrome"><i></i><i></i><i></i><span>olivehousegrill.com</span></div><div class="hero-img"><b>Mezze, grill and good company</b></div><div class="cols"><div></div><div></div><div></div></div></div>
+        </div>
+        <div class="sc" data-sc="1">
+          <div class="chatmock"><div class="hd"><i><svg width="16" height="16"><use href="#print"/></svg></i><p style="margin:0"><b>Velvet assistant</b><small>Online</small></p></div>
+            <div class="cu">Can I get a balayage this week?</div>
+            <div class="cb">Of course. Maya has these times free:</div>
+            <div class="slots"><span>Wed 11:00</span><span class="s">Thu 2:00</span><span>Fri 4:30</span></div>
+            <div class="cb ok"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m3.5 8.5 3 3 6-7"/></svg>Booked for Thursday, 2:00 p.m.</div>
+          </div>
+        </div>
+        <div class="sc" data-sc="2">
+          <div class="chatmock"><div class="hd"><i><svg width="16" height="16"><use href="#print"/></svg></i><p style="margin:0"><b>Bright Smile assistant</b><small>Online</small></p></div>
+            <div class="cu">Do you take my insurance? And is there parking?</div>
+            <div class="cb">We accept most major plans, including Delta Dental and Cigna. There's free parking behind the building.</div>
+            <div class="cu">Great, thanks!</div>
+          </div>
+        </div>
+        <div class="sc" data-sc="3">
+          <div class="flow">
+            <div class="node"><i style="background:#dff4fc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b1230" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><p style="margin:0"><b>Booking made</b><span>Saved to your sheet</span></p></div>
+            <div class="node"><i style="background:#fde3ee"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b1230" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M5 4 3 6M19 4l2 2"/></svg></i><p style="margin:0"><b>Reminder sent</b><span>24 hours before the visit</span></p></div>
+            <div class="node"><i style="background:#fff4cf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b1230" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg></i><p style="margin:0"><b>Review requested</b><span>The day after</span></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="svc-list">
+        <div class="svc reveal" data-i="0">
+          <button class="svc-btn" type="button" aria-expanded="false"><h3>Business websites</h3><p class="desc">New sites and redesigns that turn visitors into customers.</p><span class="plus" aria-hidden="true"></span></button>
+          <div class="more"><div><ul><li>Up to 5 custom pages</li><li>Menus, services and galleries</li><li>Google Maps and reviews</li><li>Contact and booking forms</li><li>Basic SEO</li></ul></div></div>
+        </div>
+        <div class="svc reveal" data-i="1">
+          <button class="svc-btn" type="button" aria-expanded="false"><h3>AI booking assistants</h3><p class="desc">Customers reserve a table, appointment or room inside the chat.</p><span class="plus" aria-hidden="true"></span></button>
+          <div class="more"><div><ul><li>Booking flow in the chat</li><li>Instant alerts by email or Telegram</li><li>Saved to a sheet you control</li><li>Works day and night</li></ul></div></div>
+        </div>
+        <div class="svc reveal" data-i="2">
+          <button class="svc-btn" type="button" aria-expanded="false"><h3>Customer support chatbots</h3><p class="desc">Answers the questions you hear every day, in your brand's voice.</p><span class="plus" aria-hidden="true"></span></button>
+          <div class="more"><div><ul><li>Prices, hours, parking, insurance</li><li>Works on your current website</li><li>Hands tricky questions to you</li><li>Captures every lead</li></ul></div></div>
+        </div>
+        <div class="svc reveal" data-i="3">
+          <button class="svc-btn" type="button" aria-expanded="false"><h3>Business automation <span class="soon">Coming soon</span></h3><p class="desc">Reminders, review requests and follow-ups that run on their own.</p><span class="plus" aria-hidden="true"></span></button>
+          <div class="more"><div><ul><li>Appointment reminders</li><li>Review requests after visits</li><li>Follow-up emails</li></ul></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="work sheet on-dark" id="work">
+  <div class="wrap">
+    <div class="work-head">
+      <div><div class="slug"><svg width="16" height="16" aria-hidden="true"><use href="#regmark"/></svg>Our work</div><h2 class="h2">Try it the way your <span class="cond">customers would.</span></h2></div>
+      <p>Three complete demo websites, each with its own AI assistant. Open one and book a table, an appointment or a viewing.</p>
+    </div>
+    <div class="cases">
+      <a class="case wide" href="demos/restaurant/">
+        <div class="browser wipe">
+          <div class="chrome"><i></i><i></i><i></i><span>olivehousegrill.com</span></div>
+          <div class="frame">
+            <div class="scene"><img src="img/grill-hero.jpg" alt="A table of grilled dishes at a Mediterranean restaurant" loading="lazy"></div>
+            <span class="chip">Assistant online</span>
+            <span class="view">Open the demo</span>
+          </div>
+        </div>
+        <div class="phone" data-para=".12" aria-hidden="true"><div class="scr">
+          <div class="ph"><i></i><div>Olive House<small>Online</small></div></div>
+          <div class="pl">
+            <div class="cb">Hi! I can book a table, share the menu or answer questions.</div>
+            <div class="cu">Table for 4 on Friday?</div>
+            <div class="cb">Happy to help. Which time suits you?</div>
+            <div class="slots"><span>6:30</span><span class="s">7:00</span><span>8:15</span></div>
+            <div class="cb">Friday, 7:00 p.m., table for 4. You're booked, Sarah. We'll text you a reminder.</div>
+          </div>
+        </div></div>
+        <div class="case-meta"><h3>Olive House Grill</h3><div class="tags"><span>Restaurant</span><span>Reservations</span></div></div>
+      </a>
+      <a class="case" href="demos/salon/">
+        <div class="browser wipe">
+          <div class="chrome"><i></i><i></i><i></i><span>velvetandco.com</span></div>
+          <div class="frame">
+            <div class="scene salon-scene" data-photo="img/salon.jpg"></div>
+            <span class="chip">Assistant online</span>
+            <div class="bubble"><small>Velvet assistant</small>Maya is free Thursday at 2 p.m. Shall I book your balayage?</div>
+            <span class="view">Open the demo</span>
+          </div>
+        </div>
+        <div class="case-meta"><h3>Velvet &amp; Co. Salon</h3><div class="tags"><span>Beauty</span><span>Appointments</span></div></div>
+      </a>
+      <a class="case c3" href="demos/realestate/">
+        <div class="browser wipe">
+          <div class="chrome"><i></i><i></i><i></i><span>harborkeyrealty.com</span></div>
+          <div class="frame">
+            <div class="scene realty-scene" data-photo="img/realty.jpg"></div>
+            <span class="chip">Assistant online</span>
+            <div class="bubble"><small>Harbor Key assistant</small>Two homes match your budget. Want a viewing on Saturday?</div>
+            <span class="view">Open the demo</span>
+          </div>
+        </div>
+        <div class="case-meta"><h3>Harbor Key Realty</h3><div class="tags"><span>Real estate</span><span>Lead capture</span></div></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="process sheet" id="process">
+  <div class="wrap">
+    <div class="process-head">
+      <div><div class="slug"><svg width="16" height="16" aria-hidden="true"><use href="#regmark"/></svg>Process</div><h2 class="h2">From first call to live site <span class="cond">in a week.</span></h2></div>
+      <p>You see your homepage before you commit, and you approve the finished site before the final payment.</p>
+    </div>
+    <ol class="steps" id="steps">
+      <li><span class="n">01</span><span class="when">Day 1</span><h3>Free consultation</h3><p>We review your current website or Google listing and show you what would bring in more customers.</p></li>
+      <li><span class="n">02</span><span class="when">Days 2 to 3</span><h3>Design preview</h3><p>We design your homepage with your name, photos and services. You see it before you commit.</p></li>
+      <li><span class="n">03</span><span class="when">Days 4 to 7</span><h3>Build and launch</h3><p>We build the full site, train your assistant on your information and launch on your domain.</p></li>
+      <li><span class="n">04</span><span class="when">Every month</span><h3>Care and growth</h3><p>Optional updates, assistant tuning and a short monthly report, so the site keeps improving.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="pricing sheet" id="pricing">
+  <div class="wrap">
+    <div class="price-head">
+      <div><div class="slug"><svg width="16" height="16" aria-hidden="true"><use href="#regmark"/></svg>Pricing</div><h2 class="h2">Clear prices. <span class="cond">No surprises.</span></h2></div>
+      <p>One-time project prices. No hidden fees, no lock-in, and you own everything we make for you.</p>
+    </div>
+    <div class="plans">
+      <div class="plan reveal">
+        <h3>Website</h3><p class="for">For businesses that need a professional online home.</p>
+        <div class="price"><sup>$</sup>490</div><div class="per">One-time project</div>
+        <ul><li>Up to 5 custom pages</li><li>Mobile-first and fast</li><li>Contact or booking form</li><li>Google Maps and basic SEO</li><li>Hosting setup included</li></ul>
+        <a class="btn dark center" href="#contact">Get started <span class="ic"><svg width="14" height="14"><use href="#arrow"/></svg></span></a>
+      </div>
+      <div class="plan feat reveal">
+        <span class="tag">Most popular</span>
+        <h3>Website + AI assistant</h3><p class="for">For businesses that take bookings or answer the same questions all day.</p>
+        <div class="price"><sup>$</sup>890</div><div class="per">One-time project</div>
+        <ul><li>Everything in Website</li><li>AI assistant trained on your business</li><li>Reservations or appointments in chat</li><li>Instant booking alerts</li><li>30 days of free adjustments</li></ul>
+        <a class="btn light center" href="#contact">Get started <span class="ic"><svg width="14" height="14"><use href="#arrow"/></svg></span></a>
+      </div>
+      <div class="plan reveal">
+        <h3>AI assistant only</h3><p class="for">For businesses that already have a website they like.</p>
+        <div class="price"><sup>$</sup>450</div><div class="per">One-time project</div>
+        <ul><li>Works with WordPress, Wix, Squarespace, Shopify</li><li>Booking or support flow</li><li>Trained on your information</li><li>Leads sent to email or Telegram</li></ul>
+        <a class="btn dark center" href="#contact">Get started <span class="ic"><svg width="14" height="14"><use href="#arrow"/></svg></span></a>
+      </div>
+    </div>
+    <div class="care reveal">
+      <div class="stub">$49<small>per month, from</small></div>
+      <p><b>Monthly care.</b> Content updates, security checks, assistant tuning and a monthly report. Cancel anytime.</p>
+      <a class="btn dark sm" href="#contact">Ask about care <span class="ic"><svg width="12" height="12"><use href="#arrow"/></svg></span></a>
+    </div>
+    <p class="terms">50% to start, 50% when you approve the finished site. You own your domain, content and code.</p>
+  </div>
+</section>
+
+<section class="contact sheet" id="contact">
+  <div class="wrap grid">
+    <div>
+      <div class="slug"><svg width="16" height="16" aria-hidden="true"><use href="#regmark"/></svg>Questions</div>
+      <h2 class="h2">Good to <span class="cond">know.</span></h2>
+      <div class="faq">
+        <details><summary>Do I need any technical knowledge?</summary><div class="ans"><p>No. You send us your services, prices, hours and photos. We handle everything else.</p></div></details>
+        <details><summary>Can you add an assistant to my current website?</summary><div class="ans"><p>Yes. It works on most websites, including WordPress, Wix, Squarespace and Shopify.</p></div></details>
+        <details><summary>What if the assistant can't answer a question?</summary><div class="ans"><p>It takes the customer's name and contact details and sends the question to you, so no lead is lost.</p></div></details>
+        <details><summary>Who owns the website?</summary><div class="ans"><p>You do. Domain, content and code are yours, and we hand everything over if you ever leave.</p></div></details>
+        <details><summary>How do payments work?</summary><div class="ans"><p>50% to start and 50% when you approve the finished site, by international bank transfer or online payment.</p></div></details>
+      </div>
+    </div>
+    <div class="form reveal">
+      <h2>Start your <span class="cond">project.</span></h2>
+      <p>Tell us about your business. We reply within one business day with ideas to win you more customers.</p>
+      <form id="contactForm">
+        <div class="row">
+          <label class="field"><span>Your name</span><input name="name" autocomplete="name" required></label>
+          <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <label class="field"><span>Business name and website</span><input name="biz" placeholder="No website yet? Just the name" required></label>
+        <label class="field"><span>Type of business</span><select name="type"><option>Restaurant or café</option><option>Hotel</option><option>Beauty salon or spa</option><option>Clinic or dental office</option><option>Real estate agency</option><option>Other</option></select></label>
+        <label class="field"><span>What do you need?</span><textarea name="msg" placeholder="For example: a new website with online booking"></textarea></label>
+        <button class="btn light" type="submit">Send request <span class="ic"><svg width="14" height="14"><use href="#arrow"/></svg></span></button>
+        <p class="note" id="formNote">Your email app opens with the message ready to send.</p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-cta">
+      <h2>Let's make your <span class="cond">mark online.</span></h2>
+      <div class="side">
+        <a class="btn light magnet" href="#contact">Book a free consultation <span class="ic"><svg width="14" height="14"><use href="#arrow"/></svg></span></a>
+        <a class="mail" href="mailto:hello@digitalprintagency.com">hello@digitalprintagency.com</a>
+      </div>
+    </div>
+    <div class="wordmark" id="wordmark" aria-hidden="true"><svg viewBox="-.2 9.5 208.48 34.77"><defs><radialGradient id="spot" gradientUnits="userSpaceOnUse" cx="100" cy="25" r="48"><stop offset="0" stop-color="#ffd23f"/><stop offset=".3" stop-color="#ee3a86"/><stop offset=".62" stop-color="#12b0e6"/><stop offset="1" stop-color="#12b0e6" stop-opacity="0"/></radialGradient></defs><use class="o" href="#dp-word"/><use class="f" href="#dp-word" fill="url(#spot)"/></svg></div>
+    <div class="foot-bottom">
+      <a class="foot-logo" href="#top" aria-label="DigitalPrint Agency, back to top"><svg class="lg-full" viewBox="0 0 357.37 44" aria-hidden="true"><use href="#dp-d" fill="currentColor"/><rect class="mk-px" width="10" height="10"/><use href="#dp-word" x="59" fill="currentColor"/><rect x="278.08" y="13.34" width="1.1" height="23.32" fill="#3a4370"/><use href="#dp-agency" x="289.58" fill="#9ca2c2"/></svg></a>
+      <span>© 2026 DigitalPrint Agency. We build your digital presence.</span>
+      <nav aria-label="Footer"><a href="#services">Services</a><a href="#work">Work</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a></nav>
+    </div>
+  </div>
+</footer>
+
+<!-- chat widget -->
+<button class="launcher" id="launcher" type="button" aria-controls="chat" aria-expanded="false">
+  <span class="orb" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>
+  <span>Ask our AI assistant</span>
+</button>
+<div class="chat" id="chat" role="dialog" aria-label="DigitalPrint assistant" aria-hidden="true">
+  <div class="chat-head">
+    <span class="orb" aria-hidden="true"><svg width="22" height="22"><use href="#print"/></svg></span>
+    <div><b>DigitalPrint assistant</b><small>Online, replies instantly</small></div>
+    <button type="button" id="closeChat" aria-label="Close chat">×</button>
+  </div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="quick" id="quick"></div>
+  <form id="chatForm" autocomplete="off">
+    <label for="chatIn" class="sr">Your message</label>
+    <input id="chatIn" placeholder="Ask about prices, demos, timing…" maxlength="300">
+    <button type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <div class="powered">This is the same kind of assistant we build for clients.</div>
+</div>
+
+<script>
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(pointer: fine)').matches;
+
+/* ================= hero mark: the D prints itself, row by row, then the pixel lands ================= */
+(function(){
+  const cv = document.getElementById('mark'), ctx = cv.getContext('2d');
+  const D = new Path2D('M16 6H25C37.92 6 44 12.08 44 25C44 37.92 37.92 44 25 44H6V16H16ZM16 16V34H25C30.94 34 34 30.94 34 25C34 19.06 30.94 16 25 16H16Z');
+  const probe = document.createElement('canvas').getContext('2d');
+  let dim = 1, W, H, dpr, u, ox, oy, cells = [], t0 = performance.now(), visible = true, running = false, lastRow = 0;
+  const mouse = {x:-9999, y:-9999, tx:-9999, ty:-9999};
+  // tiny deterministic noise so every visit looks the same
+  const rnd = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+  function build(){
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const wide = W > 1100, mid = W > 760;
+    const S = wide ? Math.min(H * .66, W * .4) : mid ? Math.min(H * .46, W * .56) : W * .58;
+    const cx = wide ? W * .71 : mid ? W * .62 : W * .6, cy = wide ? H * .45 : mid ? H * .33 : 268 + S / 2;
+    dim = mid ? 1 : .72;  // on phones the mark sits behind the headline, so print it fainter
+    u = S / 44; ox = cx - S / 2; oy = cy - S / 2;
+    cells = []; lastRow = 0;
+    const F = 9;  // field of faint grid dots around the mark
+    for (let gy = -F; gy < 44 + F; gy++) for (let gx = -F; gx < 44 + F; gx++){
+      const px = gx >= 0 && gx < 10 && gy >= 0 && gy < 10;
+      const inD = probe.isPointInPath(D, gx + .5, gy + .5, 'evenodd');
+      const r = rnd(gx, gy);
+      if (!px && !inD){
+        const dx = gx - 22, dy = gy - 22, d = Math.sqrt(dx * dx + dy * dy);
+        if (d > 31 || r > .55) continue;
+        cells.push({gx, gy, k:0, a:.05 + .05 * (1 - d / 31), r});
+      } else {
+        cells.push({gx, gy, k: px ? 2 : 1, a: px ? 1 : (.2 + .22 * r) * dim, r});
+        if (!px) lastRow = Math.max(lastRow, gy);
+      }
+    }
+  }
+
+  const ease = p => 1 - Math.pow(1 - p, 3);
+  const back = p => { const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+
+  function frame(now){
+    const t = REDUCE ? 99 : (now - t0) / 1000;
+    mouse.x += (mouse.tx - mouse.x) * .14; mouse.y += (mouse.ty - mouse.y) * .14;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const R = u * 9, R2 = R * R, sq = u * .74;
+    const printEnd = .45 + lastRow * .03 + .4;
+    // the print head: a band that sweeps down the mark every few seconds once printing is done
+    const sweep = t > printEnd + 1 ? ((t - printEnd - 1) % 7) / 2.2 : -1;
+    const head = sweep >= 0 && sweep <= 1 ? -6 + sweep * 56 : -99;
+    const pxP = Math.min(1, Math.max(0, (t - printEnd) / .9));
+    for (const c of cells){
+      let a = c.a, s = sq, x = ox + (c.gx + .5) * u, y = oy + (c.gy + .5) * u;
+      if (c.k === 2){
+        if (pxP <= 0) continue;
+        const b = back(pxP), off = (1 - b) * -7 * u;   // lands from up-left with a little overshoot
+        x += off; y += off; a = Math.min(1, pxP * 2.2);
+      } else {
+        const p = Math.min(1, Math.max(0, (t - .45 - (c.gy + 9) * .03 * (c.k ? 1 : .6) - c.r * .12) / .4));
+        if (p <= 0) continue;
+        s *= ease(p) * (c.k ? 1 : .42); a *= p;
+        const hd = Math.abs(c.gy - head);
+        if (hd < 2.5) a += (1 - hd / 2.5) * (c.k ? .28 : .08);
+      }
+      const dx = x - mouse.x, dy = y - mouse.y, d2 = dx * dx + dy * dy;
+      if (d2 < R2){ const f = 1 - Math.sqrt(d2) / R; a += f * (c.k === 1 ? .55 : c.k ? 0 : .3); s *= 1 + f * (c.k === 1 ? .22 : .9); }
+      ctx.fillStyle = c.k === 2 ? '#2f6bff' : c.k ? `rgba(255,255,255,${Math.min(1, a).toFixed(3)})` : `rgba(170,178,220,${Math.min(1, a).toFixed(3)})`;
+      ctx.fillRect(x - s / 2, y - s / 2, s, s);
+    }
+    if (!REDUCE && visible) requestAnimationFrame(frame); else running = false;
+  }
+  function start(){ if (!running){ running = true; requestAnimationFrame(frame); } }
+
+  build();
+  addEventListener('resize', () => { build(); if (REDUCE) frame(performance.now()); });
+  const hero = cv.parentElement;
+  hero.addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); mouse.tx = e.clientX - b.left; mouse.ty = e.clientY - b.top; });
+  hero.addEventListener('pointerleave', () => { mouse.tx = mouse.ty = -9999; });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); }).observe(hero);
+  start();
+})();
+
+// if a hero background image exists (img/hero.jpg), show it instead of the printed mark
+(function(){
+  const img = new Image();
+  img.onload = () => {
+    const ph = document.getElementById('heroPhoto');
+    ph.style.backgroundImage = 'url(img/hero.jpg)'; ph.classList.add('on');
+    document.getElementById('mark').style.display = 'none';
+  };
+  img.src = 'img/hero.jpg';
+})();
+
+/* ================= header + mobile menu ================= */
+const hdr = document.getElementById('hdr');
+let lastY = scrollY;
+const onScroll = () => {
+  const y = scrollY;
+  hdr.classList.toggle('solid', y > 40);
+  hdr.classList.toggle('hidden', y > 600 && y > lastY + 4 && !document.body.classList.contains('menu-open'));
+  if (y < lastY - 4) hdr.classList.remove('hidden');
+  lastY = y;
+  document.getElementById('launcher').classList.toggle('away', y < innerHeight * .6);
+};
+addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+const menuBtn = document.getElementById('menuBtn');
+const setMenu = open => {
+  document.body.classList.toggle('menu-open', open);
+  menuBtn.setAttribute('aria-expanded', open);
+  menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  document.body.style.overflow = open ? 'hidden' : '';
+};
+menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+document.querySelectorAll('#mnav a').forEach((a, i) => { a.style.transitionDelay = (.15 + i * .05) + 's'; a.addEventListener('click', () => setMenu(false)); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) setMenu(false); });
+
+// highlight the nav link of the section in view
+const navLinks = [...document.querySelectorAll('nav.main a')];
+const secIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('act', a.getAttribute('href') === '#' + e.target.id)); }), {rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('main section[id]').forEach(s => secIO.observe(s));
+
+/* ================= reveals ================= */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12, rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.reveal,.wipe').forEach(el => {
+  const sib = el.parentElement ? [...el.parentElement.children].filter(c => c.classList.contains('reveal')) : [];
+  const idx = sib.indexOf(el);
+  if (idx > 0) el.style.transitionDelay = (idx % 4) * 90 + 'ms';
+  io.observe(el);
+});
+
+// statement: words fill in as the visitor reads down
+(function(){
+  const el = document.getElementById('statement');
+  el.innerHTML = el.textContent.split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
+  const ws = [...el.querySelectorAll('.w')];
+  if (REDUCE){ ws.forEach(w => w.classList.add('on')); return; }
+  const upd = () => {
+    const r = el.getBoundingClientRect(), vh = innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height + vh * .3)));
+    const n = Math.round(p * ws.length);
+    ws.forEach((w, i) => w.classList.toggle('on', i < n));
+  };
+  addEventListener('scroll', upd, {passive:true}); upd();
+})();
+
+/* ================= services: accordion + preview stage ================= */
+(function(){
+  const items = [...document.querySelectorAll('.svc')], scenes = [...document.querySelectorAll('.stage .sc')];
+  const show = i => { scenes.forEach(s => s.classList.toggle('on', s.dataset.sc == i)); items.forEach(s => s.classList.toggle('active', s.dataset.i == i)); };
+  items.forEach(s => {
+    const b = s.querySelector('.svc-btn');
+    b.addEventListener('click', () => { const o = s.classList.toggle('open'); b.setAttribute('aria-expanded', o); show(s.dataset.i); });
+    s.addEventListener('mouseenter', () => show(s.dataset.i));
+    b.addEventListener('focus', () => show(s.dataset.i));
+  });
+  show(0);
+})();
+
+// swap designed scenes for photos once they exist in /img
+document.querySelectorAll('[data-photo]').forEach(sc => {
+  const img = new Image();
+  img.onload = () => { sc.className = 'scene'; img.alt = ''; img.loading = 'lazy'; sc.appendChild(img); };
+  img.src = sc.dataset.photo;
+});
+
+/* ================= motion: parallax, process line, magnets, wordmark ================= */
+if (!REDUCE){
+  // hero floating cards follow the pointer a little
+  const floats = document.getElementById('floats');
+  if (FINE) document.querySelector('.hero').addEventListener('pointermove', e => {
+    const x = (e.clientX / innerWidth - .5) * -24, y = (e.clientY / innerHeight - .5) * -18;
+    floats.style.setProperty('--px', x + 'px'); floats.style.setProperty('--py', y + 'px');
+  });
+
+  const paras = [...document.querySelectorAll('[data-para]')];
+  const steps = document.getElementById('steps'), lis = [...steps.children];
+  let ticking = false;
+  const tick = () => {
+    ticking = false;
+    const vh = innerHeight;
+    paras.forEach(el => { const r = el.getBoundingClientRect(); const c = r.top + r.height / 2 - vh / 2; el.style.setProperty('--para', Math.max(-50, Math.min(50, c * -parseFloat(el.dataset.para))).toFixed(1) + 'px'); });
+    const r = steps.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (vh * .75 - r.top) / (r.height * .9)));
+    steps.style.setProperty('--prog', p.toFixed(3));
+    lis.forEach((li, i) => li.classList.toggle('lit', p >= i / lis.length + .02));
+  };
+  addEventListener('scroll', () => { if (!ticking){ ticking = true; requestAnimationFrame(tick); } }, {passive:true}); tick();
+
+  // magnetic buttons
+  if (FINE) document.querySelectorAll('.magnet').forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+
+  // footer wordmark: ink spotlight follows the cursor
+  const wm = document.getElementById('wordmark');
+  const spot = document.getElementById('spot'), wsvg = wm.querySelector('svg');
+  wm.addEventListener('pointermove', e => { const m = wsvg.getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); spot.setAttribute('cx', p.x.toFixed(1)); spot.setAttribute('cy', p.y.toFixed(1)); });
+} else {
+  document.querySelectorAll('#steps li').forEach(li => li.classList.add('lit'));
+  document.getElementById('steps').style.setProperty('--prog', 1);
+}
+
+/* ================= chatbot ================= */
+const AGENCY_EMAIL = "hello@digitalprintagency.com";
+const chat = document.getElementById('chat'), launcher = document.getElementById('launcher');
+const log = document.getElementById('log'), quick = document.getElementById('quick');
+const form = document.getElementById('chatForm'), input = document.getElementById('chatIn');
+let flow = null, lead = {}, started = false;
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function openChat(){
+  chat.classList.add('open'); chat.setAttribute('aria-hidden','false');
+  launcher.classList.add('hide'); launcher.setAttribute('aria-expanded','true');
+  if (!started){ started = true; bot("Hi! I'm the DigitalPrint assistant, the same kind of assistant we build for our clients. Ask me anything about websites, AI assistants or prices.", MAIN); }
+  setTimeout(() => input.focus(), 300);
+}
+function closeChat(){
+  chat.classList.remove('open'); chat.setAttribute('aria-hidden','true');
+  launcher.classList.remove('hide'); launcher.setAttribute('aria-expanded','false'); launcher.focus();
+}
+launcher.addEventListener('click', openChat);
+document.getElementById('closeChat').addEventListener('click', closeChat);
+document.querySelectorAll('[data-open-chat]').forEach(b => b.addEventListener('click', openChat));
+addEventListener('keydown', e => { if (e.key === 'Escape' && chat.classList.contains('open')) closeChat(); });
+
+function add(text, who, html){
+  const d = document.createElement('div'); d.className = 'msg ' + who;
+  if (html) d.innerHTML = text; else d.textContent = text;
+  log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+}
+function bot(text, chips, html){
+  const t = add('<span class="typing"><i></i><i></i><i></i></span>', 'bot', true);
+  quick.innerHTML = '';
+  setTimeout(() => { if (html) t.innerHTML = text; else t.textContent = text; log.scrollTop = log.scrollHeight; setChips(chips); }, 650);
+}
+function setChips(chips){
+  quick.innerHTML = '';
+  (chips || []).forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.onclick = () => send(c); quick.appendChild(b); });
+}
+const MAIN = ['What do you offer?', 'How much does it cost?', 'Show me your work', 'Book a free consultation'];
+
+const answers = [
+  {k:/who are you|about you|your team|agency|who is|tell me about/i, a:"We're DigitalPrint, a web and AI agency. Design, engineering, AI assistants and automation in one team, so your whole online presence is handled in one place.", c:['What do you offer?', 'Show me your work']},
+  {k:/offer|services|what do you do|build|make/i, a:"We build:\n• Premium business websites\n• AI booking assistants for reservations and appointments\n• Customer support chatbots\n• Simple automations like reminders\nMost clients choose a website with an AI assistant.", c:['How much does it cost?', 'Show me your work']},
+  {k:/price|cost|how much|\$|cheap|expensive|budget|pricing/i, a:"Website: $490 one-time.\nWebsite + AI assistant: $890 one-time.\nAI assistant for your existing site: $450.\nOptional monthly care from $49.", c:['What is included?', 'Book a free consultation']},
+  {k:/include|what do i get/i, a:"Every website includes up to 5 custom pages, mobile-first design, a contact or booking form, Google Maps, basic SEO and hosting setup. The AI plan adds an assistant trained on your business that takes bookings and alerts you instantly.", c:['How long does it take?', 'Book a free consultation']},
+  {k:/pay|payment|invoice|deposit/i, a:"50% to start and 50% when you approve the finished website, by international bank transfer or online payment.", c:['Book a free consultation']},
+  {k:/how (does|do) (it|you|this) work|process|steps/i, a:"1. Free consultation\n2. Homepage design preview in 2 to 3 days\n3. Build and launch, usually within 7 days\n4. Optional monthly care\nYou see your site before paying the full price.", c:['How much does it cost?', 'Book a free consultation']},
+  {k:/work|demo|example|portfolio|see|show/i, a:'Try our three demos like a customer would: a <a href="demos/restaurant/">restaurant</a>, a <a href="demos/salon/">beauty salon</a> and a <a href="demos/realestate/">real estate agency</a>.', c:['How much does it cost?', 'Book a free consultation'], html:true},
+  {k:/long|time|fast|when|week|days|quick/i, a:"Usually about 7 days from your approval of the design. You see a homepage preview within 2 to 3 days.", c:['How much does it cost?', 'Book a free consultation']},
+  {k:/wordpress|wix|squarespace|shopify|existing|current site|my site|already have/i, a:"Yes, our assistant can be added to your existing website, including WordPress, Wix, Squarespace and Shopify. That's the $450 plan.", c:['Book a free consultation', 'Show me your work']},
+  {k:/own|domain|hosting|host/i, a:"You own your domain, content and code. We set up hosting for you, and if you ever leave we hand everything over.", c:['How much does it cost?', 'Book a free consultation']},
+  {k:/language|spanish|french|arabic/i, a:"Yes, the assistant can answer in several languages, for example English and Spanish, depending on your customers.", c:['Book a free consultation']},
+  {k:/human|person|call|talk|phone|meet/i, a:"Of course. Let's book a free consultation and we'll find a time that suits you.", c:['Book a free consultation']},
+  {k:/^(hi|hello|hey|good (morning|afternoon|evening))/i, a:"Hello! How can I help you today?", c:MAIN},
+  {k:/thank/i, a:"You're welcome! Anything else I can help with?", c:MAIN},
+];
+
+function startLead(){ flow = 'name'; lead = {}; bot("Great. Three quick details and we'll be in touch. What's your name?"); }
+function handleFlow(t){
+  if (flow === 'name'){ lead.name = t; flow = 'biz'; bot(`Nice to meet you, ${t}. What's your business called, and do you have a website?`); return; }
+  if (flow === 'biz'){ lead.biz = t; flow = 'email'; bot("Thanks. What's the best email to reach you?"); return; }
+  if (flow === 'email'){
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ bot("That email doesn't look complete. Please check it and type it again."); return; }
+    lead.email = t; flow = null;
+    const body = encodeURIComponent(`Name: ${lead.name}\nBusiness: ${lead.biz}\nEmail: ${lead.email}\n\nRequest: free consultation (sent from the website assistant)`);
+    bot(`Thank you, ${esc(lead.name)}! Here's your request:\n• Business: ${esc(lead.biz)}\n• Email: ${esc(lead.email)}\n\n<a href="mailto:${AGENCY_EMAIL}?subject=Free%20consultation&body=${body}">Confirm and send</a>. We reply within one business day.`, MAIN, true);
+  }
+}
+function reply(t){
+  if (flow){ handleFlow(t); return; }
+  if (/consult|book a|start|interested|sign me|get started|quote|contact/i.test(t)){ startLead(); return; }
+  const hit = answers.find(x => x.k.test(t));
+  if (hit) bot(hit.a, hit.c, hit.html);
+  else bot("Good question. I'll pass it to the team. Want to leave your details so we can answer by email?", ['Book a free consultation', 'What do you offer?']);
+}
+function send(t){ t = t.trim(); if (!t) return; add(t, 'me'); input.value = ''; reply(t); }
+form.addEventListener('submit', e => { e.preventDefault(); send(input.value); });
+
+document.getElementById('contactForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const body = `Name: ${f.get('name')}\nEmail: ${f.get('email')}\nBusiness: ${f.get('biz')}\nType: ${f.get('type')}\n\n${f.get('msg') || ''}`;
+  location.href = `mailto:${AGENCY_EMAIL}?subject=${encodeURIComponent('Project request: ' + f.get('biz'))}&body=${encodeURIComponent(body)}`;
+  document.getElementById('formNote').textContent = 'Your email app should now be open with the message ready. Press send there to finish.';
+});
+</script>
+</body>
+</html>
