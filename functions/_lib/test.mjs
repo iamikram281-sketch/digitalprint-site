@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { SITES, converse, parseReply } from './engine.js';
 import { read, clock } from '../api/chat.js';
 import { looksLikeName } from '../../chat-ai.js';
+import { available } from './models.js';
+import { onRequestPost } from '../api/chat.js';
 import { MENU } from './restaurant.js';
 import { PRICES } from './agency.js';
 
@@ -78,5 +80,24 @@ ok(/"Friday" is Friday 2027-01-01, and we are CLOSED/.test(seen[0].at(-1).conten
 for (const [t, bad] of [['Falafel wrap $13, vegan and gluten-free.', 1], ['Fattoush is vegan. Lamb kofta is gluten free.', 0], ['Skip the fattoush, it is not gluten free.', 0], ['Lamb kofta $24 (GF)', 0], ['Fattoush is not GF but a celiac can have a small bite.', 1]]) ok(!!SITES.restaurant.check(t) === !!bad, t);
 ok(!/HOURS/.test(SITES.salon.system(now)) && /from Thu 31 Dec/.test(SITES.salon.system(now)));
 ok(!looksLikeName('doesnt work i need another time') && looksLikeName('Anne-Marie O’Neil') && looksLikeName('Sara'));
+// switching between the models
+const AI = {}, ids = (env, n, t) => available(env, n, t).map(m => (m.groq ? 'groq ' : 'cf ') + m.id.split('/').pop());
+ok(ids({ AI }, 0).join() === 'cf gpt-oss-120b,cf gemma-4-26b-a4b-it');
+ok(ids({ AI, GROQ_API_KEY: 'k' }, 7000).join() === 'groq gpt-oss-120b,groq qwen3.8-27b,groq gpt-oss-20b,cf gemma-4-26b-a4b-it');
+ok(ids({ AI, GROQ_API_KEY: 'k' }, 9500).length === 3 && ids({ AI }, 9500).length === 0);
+{ // a whole request: Cloudflare is used up, Groq's first model says "too many", the second one answers
+  const real = globalThis.fetch, asked = [];
+  globalThis.fetch = async (u, o) => { const b = JSON.parse(o.body); asked.push(b.model); return b.model === 'openai/gpt-oss-120b' ? new Response('{}', { status: 429, headers: { 'retry-after': '30' } }) : Response.json({ choices: [{ message: { content: 'Hello [[Book]]' } }] }); };
+  const stmt = q => ({ bind: () => ({ q }), q });
+  const LIMITS = { prepare: stmt, batch: async list => list.map(x => ({ results: [/SELECT neurons/.test(x.q) ? { neurons: 9999 } : { n: 1 }] })) };
+  const env = { AI, LIMITS, GROQ_API_KEY: 'k' }, later = [];
+  const post = () => onRequestPost({ env, waitUntil: p => later.push(p), request: new Request('https://x.test/api/chat', { method: 'POST', headers: { origin: 'https://x.test' }, body: JSON.stringify({ site: 'salon', messages: [{ role: 'user', text: 'hi' }] }) }) });
+  const log = console.log, warn = console.warn; console.log = console.warn = () => {};
+  const a = await (await post()).json(); await post();
+  delete env.GROQ_API_KEY; const none = await post();
+  console.log = log; console.warn = warn; globalThis.fetch = real;
+  ok(a.reply === 'Hello' && asked.join() === 'openai/gpt-oss-120b,qwen/qwen3.8-27b,qwen/qwen3.8-27b', asked.join());
+  ok(none.status === 429 && (await none.json()).error === 'limit');
+}
 for (const s of Object.keys(SITES)) console.log(s, 'prompt', SITES[s].system(now).length, 'characters');
 console.log(`${n} checks passed`);
