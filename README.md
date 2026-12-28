@@ -12,9 +12,15 @@ The agency site and the three demos (`demos/`) use a real AI model through `POST
 - `demos/*/data.js`: prices, team, homes and diary, shared by the page and the assistant.
 - `chat-ai.js`: the part that runs in the visitor's browser.
 
-Models (Cloudflare Workers AI, free: 10,000 neurons a day for the whole Cloudflare account, reset at 00:00 UTC):
-`gpt-oss-120b` answers first, about 35 to 40 answers a day. Then `gemma-4-26b` takes over, about 60 more.
-After that, or if the AI is down, the page uses its old scripted answers. Nothing can be charged on the free plan.
+Free models, in this order (`functions/_lib/models.js`):
+
+1. `gpt-oss-120b` at Cloudflare, about 38 answers a day.
+2. `gpt-oss-120b`, `qwen3.8-27b` and `gpt-oss-20b` at Groq, about 100 answers a day together. Only when the secret `GROQ_API_KEY` is set.
+3. `gemma-4-26b` at Cloudflare, about 60 answers a day.
+4. The old scripted answers in the page.
+
+Nothing can be charged: both accounts are on a free plan without a card. Cloudflare: 10,000 neurons a day for the whole account, reset at 00:00 UTC.
+The table `usage` counts which model answered (`by:...`).
 One visitor gets at most 80 messages a day and 12 a minute.
 
 Settings on the Pages project (production and preview): AI binding `AI`, D1 binding `LIMITS` (database `agency-chat-limits`, table `usage`).
