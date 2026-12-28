@@ -436,36 +436,17 @@ footer .bottom a{color:var(--sig)}
     <input id="msg" placeholder="Try: 3 beds under $1.5M near the beach" maxlength="300">
     <button type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h12M9 3l6 6-6 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </form>
-  <div class="powered">Demo assistant by <a href="/">DigitalPrint Agency</a></div>
+  <div class="powered">AI demo assistant by <a href="/">DigitalPrint Agency</a></div>
 </section>
 
-<script>
+<script type="module">
+import {HOMES,HOODS,money,short,monthly,baths,tagText,DAYS,MON,fmtT,vslots,agentFor,makeViewings} from './data.js';
+import {createAI, ticket, looksLikeName} from '/chat-ai.js';
 (() => {
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  const HOMES=[
-    {id:1,img:'img/h6.jpg',p:989000,a:'4011 Falcon St #3',hood:'Mission Hills',bd:2,ba:2.5,sf:1420,tags:['new'],alt:'Contemporary townhome at dusk with lit entry steps',note:'Townhome with a rooftop deck and canyon views'},
-    {id:2,img:'img/h7.jpg',p:1195000,a:'2915 Kalmia St',hood:'South Park',bd:3,ba:2,sf:1610,tags:[],alt:'Modern wood and black-clad home with a gravel front yard',note:'Architect-designed, walk to Balboa Park'},
-    {id:3,img:'img/h3.jpg',p:1349000,a:'3436 Utah St',hood:'North Park',bd:3,ba:2,sf:1780,tags:['open'],alt:'Grey craftsman house with a wide porch and palm trees',note:'Restored 1924 craftsman with a deep front porch'},
-    {id:4,img:'img/h5.jpg',p:1595000,a:'2724 Burgener Blvd',hood:'Bay Park',bd:4,ba:3,sf:2240,tags:['view'],alt:'Modern two-storey home with white render and a timber-clad wing',note:'Bay views from the primary suite'},
-    {id:5,img:'img/h8.jpg',p:1875000,a:'4521 Marlborough Dr',hood:'Kensington',bd:4,ba:3,sf:2600,tags:['new'],alt:'Dark modern home with large glass walls under a big tree at dusk',note:'Rebuilt in 2023 under a 100-year-old oak'},
-    {id:6,img:'img/h4.jpg',p:2150000,a:'7610 Fay Ave',hood:'La Jolla',bd:4,ba:3.5,sf:2910,tags:['beach','open'],alt:'Cape Cod style shingle house with a wraparound porch and lawn',note:'Six blocks to La Jolla Shores'},
-    {id:7,img:'img/h2.jpg',p:2895000,a:'820 A Ave',hood:'Coronado',bd:5,ba:4,sf:3350,tags:['pool','beach'],alt:'White colonial home with balconies, palms and a pool',note:'Pool, guest suite, bike to the beach'},
-    {id:8,img:'img/h1.jpg',p:3450000,a:'3940 Lomaland Dr',hood:'Point Loma',bd:5,ba:5,sf:4100,tags:['pool','beach','view'],alt:'Modern white villa with a timber soffit and a long lap pool',note:'Ocean views and a 60-foot lap pool'},
-  ];
-  const HOODS=[
-    {n:'North Park',d:'Craft beer, bungalows and a weekly farmers market.',med:'$1.18M',walk:'91'},
-    {n:'Point Loma',d:'Quiet streets, sunsets over the ocean, close to the airport.',med:'$1.95M',walk:'58'},
-    {n:'Coronado',d:'Island town with wide beaches and great schools.',med:'$2.85M',walk:'76'},
-    {n:'La Jolla',d:'Coves, sea lions and the UC San Diego campus.',med:'$2.40M',walk:'72'},
-  ];
-  const money=n=>'$'+n.toLocaleString('en-US');
-  const short=n=>n>=1e6?'$'+(Math.round(n/1e4)/100).toString().replace(/\.?0+$/,'')+'M':'$'+Math.round(n/1e3)+'K';
-  const monthly=p=>{const L=p*.8,r=.065/12,n=360;return Math.round((L*r/(1-Math.pow(1+r,-n))+p*.011/12+180)/10)*10;};
-  const baths=b=>b%1?Math.floor(b)+'½':b;
-  const tagText={new:'Just listed',open:'Open house Saturday',pool:'Pool',beach:'Near the beach',view:'Views'};
   const ico={bd:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M7 9V6h10v3"/></svg>',ba:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3zM6 12V6a2 2 0 0 1 4 0"/></svg>',sf:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h6v10"/></svg>'};
   const factsHTML=h=>`<span>${ico.bd}${h.bd} beds</span><span>${ico.ba}${baths(h.ba)} baths</span><span>${ico.sf}${h.sf.toLocaleString('en-US')} sq ft</span>`;
 
@@ -485,7 +466,7 @@ footer .bottom a{color:var(--sig)}
   }
   r.addEventListener('input',update); update();
   document.addEventListener('click',e=>{ if(e.target.id==='seeFit'){ e.preventDefault(); applyFilter('budget'); $('#homes').scrollIntoView({behavior:reduce?'auto':'smooth'}); } });
-  $('#pBook').addEventListener('click',()=>{ const h=HOMES.find(x=>x.id===current); afterGreet(()=>{ clearChips(); addMe('Book a viewing at '+h.a); flow=null; startViewing(h.id); }); });
+  $('#pBook').addEventListener('click',()=>{ const h=HOMES.find(x=>x.id===current); afterGreet(()=>{ if(busy) return; clearChips(); addMe('Book a viewing at '+h.a); flow=null; talk(()=>startViewing(h.id)); }); });
   // nudge the slider once so people see it moves
   if(!reduce){ setTimeout(()=>{ let i=0; const seq=[1400000,1600000,1900000,1600000,1400000]; const t=setInterval(()=>{ if(document.activeElement===r||i>=seq.length){ clearInterval(t); return; } r.value=seq[i++]; update(); },700); },1800); }
 
@@ -504,7 +485,7 @@ footer .bottom a{color:var(--sig)}
   $$('.hood').forEach(b=>b.addEventListener('click',()=>{ const n=b.dataset.hood; const has=HOMES.some(h=>h.hood===n); applyFilter(has?'hood:'+n:'all'); $('#homes').scrollIntoView({behavior:reduce?'auto':'smooth'}); }));
 
   /* valuation form */
-  $('#valForm').addEventListener('submit',e=>{ e.preventDefault(); const v=$('#valAddr').value.trim(); if(v.length<6||!/\d/.test(v)){ $('#valErr').textContent='Enter the street address with the house number, for example 3120 Ingelow St.'; $('#valAddr').focus(); return; } $('#valErr').textContent=''; afterGreet(()=>{ clearChips(); addMe('Value my home: '+v); flow={step:'sellTime',addr:v}; bot(`Thanks. ${v} is in an area we sell in often. When are you thinking of selling?`,{chips:['In the next 3 months','3 to 6 months','Later this year','Just curious']}); }); });
+  $('#valForm').addEventListener('submit',e=>{ e.preventDefault(); const v=$('#valAddr').value.trim(); if(v.length<6||!/\d/.test(v)){ $('#valErr').textContent='Enter the street address with the house number, for example 3120 Ingelow St.'; $('#valAddr').focus(); return; } $('#valErr').textContent=''; afterGreet(()=>{ clearChips(); if(busy) return; addMe('Value my home: '+v); talk(()=>{ flow={step:'sellTime',addr:v}; bot(`Thanks. ${v} is in an area we sell in often. When are you thinking of selling?`,{chips:['In the next 3 months','3 to 6 months','Later this year','Just curious']}); }); }); });
 
   /* header + drawer */
   const header=$('header'); addEventListener('scroll',()=>header.classList.toggle('scrolled',scrollY>10),{passive:true});
@@ -521,30 +502,37 @@ footer .bottom a{color:var(--sig)}
   fab.addEventListener('click',openChat); $('#chatClose').addEventListener('click',closeChat);
   addEventListener('keydown',e=>{ if(e.key==='Escape'&&chat.classList.contains('open')) closeChat(); });
   const scroll=()=>{ log.scrollTop=log.scrollHeight; };
-  function addMe(t){ const m=document.createElement('div'); m.className='m me'; m.textContent=t; log.appendChild(m); scroll(); }
+  function addMe(t){ const m=document.createElement('div'); m.className='m me'; m.textContent=t; log.appendChild(m); ai.say('user',t); scroll(); }
   const clearChips=()=>log.querySelectorAll('.chips').forEach(c=>c.remove());
-  function chips(list){ if(!list||!list.length) return; const w=document.createElement('div'); w.className='chips'; list.forEach(c=>{ const o=typeof c==='string'?{l:c,v:c}:c; const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=o.l; b.onclick=()=>{ if(busy) return; clearChips(); addMe(o.l); handle(o.v); }; w.appendChild(b); }); log.appendChild(w); scroll(); }
-  function bot(text,o={}){ busy=true; const t=document.createElement('div'); t.className='m bot typing'; t.innerHTML='<i></i><i></i><i></i>'; log.appendChild(t); scroll();
+  function chips(list){ if(!list||!list.length) return; const w=document.createElement('div'); w.className='chips'; list.forEach(c=>{ const o=typeof c==='string'?{l:c,v:c}:c; const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=o.l; b.onclick=()=>{ if(busy) return; clearChips(); addMe(o.l); talk(()=>handle(o.v)); }; w.appendChild(b); }); log.appendChild(w); scroll(); }
+  function bot(text,o={}){ busy=true; ai.say('assistant',text.replace(/<[^>]+>/g,'')); const t=document.createElement('div'); t.className='m bot typing'; t.innerHTML='<i></i><i></i><i></i>'; log.appendChild(t); scroll();
     return new Promise(res=>setTimeout(()=>{ t.remove(); const m=document.createElement('div'); m.className='m bot'; if(o.html) m.innerHTML=text; else m.textContent=text; log.appendChild(m); if(o.node) log.appendChild(o.node); chips(o.chips); scroll(); busy=false; res(); }, reduce?60:Math.min(1100,380+text.length*6))); }
   const afterGreet=fn=>{ openChat(); if(log.childElementCount<2) setTimeout(fn, reduce?100:1300); else fn(); };
+  /* AI first (chat-ai.js -> /api/chat); the scripted answers below are the backup when the AI is not available */
+  const ai=createAI('realestate');
+  async function talk(backup){
+    if(busy) return; busy=true;
+    const t=document.createElement('div'); t.className='m bot typing'; t.innerHTML='<i></i><i></i><i></i>'; log.appendChild(t); scroll();
+    const a=await ai.ask(); t.remove(); busy=false;
+    if(!a) return backup();
+    flow=null; ai.say('assistant',a.reply);
+    const m=document.createElement('div'); m.className='m bot'; m.textContent=a.reply; log.appendChild(m);
+    (a.cards||[]).forEach(c=>log.appendChild(c.type==='homes'?minis(c.ids.map(id=>HOMES.find(h=>h.id===id)).filter(Boolean)):ticket(c)));
+    chips(a.chips); scroll();
+  }
   const MAIN=['Find me a home','Book a viewing','What\'s my home worth?','Talk to an agent'];
   const greet=()=>bot("Hi! I can find homes that fit your budget, book a viewing or get you a free valuation. What are you looking for?",{chips:MAIN});
 
-  function minis(list){ const w=document.createElement('div'); w.className='minis'; list.forEach(h=>{ const b=document.createElement('button'); b.type='button'; b.className='mini'; b.innerHTML=`<img src="${h.img}" alt=""><div><b>${money(h.p)}</b><span>${esc(h.a)}, ${esc(h.hood)}<br>${h.bd} beds, ${baths(h.ba)} baths, ${h.sf.toLocaleString('en-US')} sq ft</span></div>`; b.onclick=()=>{ if(busy) return; clearChips(); addMe('Book a viewing at '+h.a); flow=null; startViewing(h.id); }; w.appendChild(b); }); return w; }
+  function minis(list){ const w=document.createElement('div'); w.className='minis'; list.forEach(h=>{ const b=document.createElement('button'); b.type='button'; b.className='mini'; b.innerHTML=`<img src="${h.img}" alt=""><div><b>${money(h.p)}</b><span>${esc(h.a)}, ${esc(h.hood)}<br>${h.bd} beds, ${baths(h.ba)} baths, ${h.sf.toLocaleString('en-US')} sq ft</span></div>`; b.onclick=()=>{ if(busy) return; clearChips(); addMe('Book a viewing at '+h.a); flow=null; talk(()=>startViewing(h.id)); }; w.appendChild(b); }); return w; }
 
   /* viewing slots */
-  const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const vdays=[]; for(let i=1;vdays.length<6&&i<20;i++){ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i); const k=(d.getMonth()+1)+'-'+d.getDate(); if(d.getDay()!==0&&k!=='12-25'&&k!=='1-1') vdays.push(d); }
-  const dLabel=d=>{ const x=Math.round((d-t0)/864e5); return x===1?'Tomorrow':DAYS[d.getDay()].slice(0,3)+', '+MON[d.getMonth()]+' '+d.getDate(); };
-  const fmtT=m=>{let h=Math.floor(m/60),mm=m%60,ap=h>=12?'p.m.':'a.m.';h=h%12||12;return h+':'+String(mm).padStart(2,'0')+' '+ap;};
-  const vslots=(d,id)=>{ const out=[]; for(let m=9*60+30;m<=17*60;m+=60){ if(((d.getDate()+id+m/60)%4)!==0) out.push(m); } return out; };
+  const {vdays,dLabel}=makeViewings(new Date());
 
   function startViewing(id){ const h=HOMES.find(x=>x.id===id); flow={step:'vday',home:h}; bot(`${h.a} in ${h.hood}, ${money(h.p)}. When would you like to see it?`,{chips:vdays.map((d,i)=>({l:dLabel(d),v:'vday:'+i}))}); }
   function pickHome(){ flow={step:'pick'}; bot('Which home would you like to see?',{node:minis(HOMES.slice(0,4)),chips:[{l:'Show more homes',v:'more'}]}); }
   function confirmV(){
     const f=flow, d=vdays[f.day], ref='HK-'+Math.floor(1000+Math.random()*9000);
-    const agent=f.home.p>=1800000?'Elena Ruiz':'Marcus Dela Cruz';
+    const agent=agentFor(f.home);
     const t=document.createElement('div'); t.className='ticket';
     t.innerHTML=`<div class="t1">Viewing booked<small>${ref}</small></div><dl><dt>Home</dt><dd>${esc(f.home.a)}, ${esc(f.home.hood)}</dd><dt>When</dt><dd>${DAYS[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()} at ${fmtT(f.time)}</dd><dt>Agent</dt><dd>${agent}</dd><dt>Name</dt><dd>${esc(f.name)}</dd></dl><div class="t2">${agent.split(' ')[0]} will text ${esc(f.phone)} to confirm and meet you at the front door.</div>`;
     flow=null;
@@ -585,7 +573,7 @@ footer .bottom a{color:var(--sig)}
     if(t.startsWith('agent:')){ flow={step:'agentName',agent:t.slice(6)}; return bot(`${t.slice(6)} usually replies within the hour. What's your name?`); }
     if(t==='thanks') { flow=null; return bot('No problem. Anything else?',{chips:MAIN}); }
     if(flow){
-      if(flow.step==='vname'){ const n=t.replace(/^(it'?s|my name is|i'?m)\s+/i,'').slice(0,40); if(n.length<2) return bot('Just your first name is fine.'); flow.name=n.replace(/\b\w/g,c=>c.toUpperCase()); flow.step='vphone'; return bot(`Thanks, ${flow.name}. What's the best mobile number?`); }
+      if(flow.step==='vname'){ const n=t.replace(/^(it'?s|my name is|i'?m)\s+/i,'').slice(0,40); if(!looksLikeName(n)){ if(/time|day|later|earlier|another|different|change|work/i.test(t)) return startViewing(flow.home.id); if(/cancel|stop|never ?mind/i.test(t)){ flow=null; return bot('No problem, nothing is booked. Anything else?',{chips:MAIN}); } return bot('What name is the viewing for? Just your first name is fine.'); } flow.name=n.replace(/\b\w/g,c=>c.toUpperCase()); flow.step='vphone'; return bot(`Thanks, ${flow.name}. What's the best mobile number?`); }
       if(flow.step==='vphone'){ const dg=t.replace(/\D/g,''); if(dg.length<10||dg.length>12) return bot('Could you send the full number with area code? For example (619) 555-0100.'); flow.phone=dg.length===10?`(${dg.slice(0,3)}) ${dg.slice(3,6)}-${dg.slice(6)}`:'+'+dg; return confirmV(); }
       if(flow.step==='sellTime'){ flow.when=t; flow.step='sellEmail'; return bot('Got it. Where should Daniel send your valuation? Your email is enough.'); }
       if(['sellEmail','lenderEmail','alertEmail','agentEmail'].includes(flow.step)){
@@ -617,11 +605,11 @@ footer .bottom a{color:var(--sig)}
     return bot("I'm not sure about that, but an agent can help on (619) 555-0172. I can search homes, book viewings and get you a valuation.",{chips:MAIN});
   }
 
-  $('#composer').addEventListener('submit',e=>{ e.preventDefault(); const v=input.value.trim(); if(!v||busy) return; input.value=''; clearChips(); addMe(v); handle(v); });
+  $('#composer').addEventListener('submit',e=>{ e.preventDefault(); const v=input.value.trim(); if(!v||busy) return; input.value=''; clearChips(); addMe(v); talk(()=>handle(v)); });
   document.addEventListener('click',e=>{
     const a=e.target.closest('[data-ask]'), v=e.target.closest('[data-view]');
-    if(a){ e.preventDefault(); const q=a.dataset.ask; afterGreet(()=>{ clearChips(); addMe(q); flow=null; handle(q); }); }
-    if(v){ const h=HOMES.find(x=>x.id==v.dataset.view); afterGreet(()=>{ clearChips(); addMe('Book a viewing at '+h.a); flow=null; startViewing(h.id); }); }
+    if(a){ e.preventDefault(); const q=a.dataset.ask; afterGreet(()=>{ if(busy) return; clearChips(); addMe(q); flow=null; talk(()=>handle(q)); }); }
+    if(v){ const h=HOMES.find(x=>x.id==v.dataset.view); afterGreet(()=>{ if(busy) return; clearChips(); addMe('Book a viewing at '+h.a); flow=null; talk(()=>startViewing(h.id)); }); }
   });
 })();
 </script>
