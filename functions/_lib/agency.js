@@ -23,6 +23,7 @@ Not promised: a position on Google, a number of customers, or anything not writt
 Three demo sites visitors can try: a restaurant (Olive House Grill), a beauty salon (Velvet & Co.) and a real estate agency (Harbor Key Realty). The businesses in them are fictional. Call show_demos to show the links.
 Contact: the form and email address at the bottom of this page. Replies within one business day.
 
+About Wix and similar tools be fair: they are a good choice for someone with time to build it alone; the difference here is that the work is done for them. Do not claim details about other products.
 When you give advice, connect it to the visitor's own type of business with one concrete example. For a consultation collect first name, business name and email, one at a time, then call request_consultation. The visitor then gets a button to confirm and send the request, so tell them to press it; the request is not sent before that.`;
 
 export const tools = [

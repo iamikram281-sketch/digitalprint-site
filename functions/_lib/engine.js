@@ -34,10 +34,10 @@ export async function converse({ site, now, messages, done, notes = [], callMode
   const brain = SITES[site];
   const ctx = { now, userText: messages.filter(m => m.role === 'user').map(m => m.content).join('\n') };
   const sys = brain.system(now) + (done.length ? `\nAlready made in this chat:\n${done.join('\n')}` : '')
-    + (notes.length ? `\nYour earlier look-ups in this chat (look up again if the wishes changed):\n${notes.join('\n')}` : '')
-    + (brain.closed ? dayHints(messages.at(-1).content, now, brain.closed) : '');
-  const log = [{ role: 'system', content: sys }, ...messages];
-  const cards = [], made = [], found = []; let nudged = false;
+    + (notes.length ? `\nYour earlier look-ups in this chat (look up again if the wishes changed):\n${notes.join('\n')}` : '');
+  const last = messages.at(-1), hint = brain.closed ? dayHints(last.content, now, brain.closed) : '';
+  const log = [{ role: 'system', content: sys }, ...messages.slice(0, -1), { ...last, content: last.content + hint }];
+  const cards = [], made = [], found = []; let nudged = false, corrected = false;
   // times the assistant may mention: from the facts, from the visitor and from look-ups
   const known = timesIn([sys, ...messages.filter(m => m.role === 'user').map(m => m.content)].join('\n'));
   for (let step = 0; step < STEPS; step++) {
@@ -74,6 +74,13 @@ export async function converse({ site, now, messages, done, notes = [], callMode
       if (nudged) throw new Error('unchecked times');
       nudged = true;
       log.push({ role: 'assistant', content: text }, { role: 'user', content: '(System check: you mentioned times you have not looked up. Call the look-up tool now, then answer the visitor again using only times it returns. Do not mention this check.)' });
+      continue;
+    }
+    const wrong = brain.check?.(text);
+    if (wrong) {
+      if (corrected) throw new Error('unsafe answer');
+      corrected = true;
+      log.push({ role: 'assistant', content: text }, { role: 'user', content: `(System check: ${wrong} Answer the visitor again. Do not mention this check.)` });
       continue;
     }
     return { reply: text, chips, cards, done: made, notes: found };

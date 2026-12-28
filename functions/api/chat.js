@@ -8,7 +8,7 @@ import { SITES, converse } from '../_lib/engine.js';
 // of the day, or if it fails, a smaller one takes over (about 40 neurons per answer).
 const SMART = ['@cf/openai/gpt-oss-120b', { reasoning_effort: 'low' }];
 const SMALL = ['@cf/google/gemma-4-26b-a4b-it', { chat_template_kwargs: { enable_thinking: false } }];
-const SMART_NEURONS = 5500;
+const SMART_NEURONS = 6500;
 const DAY_NEURONS = 9000;     // stop a little before the free limit
 const VISITOR_DAY = 80;       // messages per visitor per day
 const VISITOR_MINUTE = 12;

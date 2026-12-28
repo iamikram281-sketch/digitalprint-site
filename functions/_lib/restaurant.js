@@ -11,6 +11,13 @@ Wraps and plates: Chicken shawarma wrap $15 toum, pickles, fries inside. Beef sh
 Sweets and drinks: Knafeh $12 (V) warm cheese pastry, orange blossom syrup, pistachio, baked to order in 12 minutes. Baklava, three pieces $8 (V) walnut and pistachio. Mint lemonade $6 (VG). Arabic coffee with cardamom $5 with a date. Wine and beer from $8 Lebanese reds, Texas whites, local beer on tap; cocktails are not listed.`;
 
 export const closed = d => !isOpen(d);
+// Catches a dish with wheat being called gluten free: that could hurt someone.
+const WHEAT = /falafel wrap|shawarma|fattoush|kibbeh|mezze for the table|lamar platter|knafeh|baklava|kids['’] plate/i;
+export function check(text) {
+  const bad = text.split(/\n|(?<=[.!?;]) /).some(l => WHEAT.test(l) && /gluten[- ]?free|\bGF\b|celiac|coeliac/i.test(l) && !/\bnot\b|n['’]t\b|contain|wheat|avoid|skip|except|never/i.test(l));
+  return bad ? 'You called a dish that contains wheat suitable for a gluten free or celiac guest. Correct it using the lists in the facts.' : '';
+}
+
 export const maxTokens = 900;
 export const system = now => `You are Olive, the assistant of Olive House Grill, a Levantine charcoal grill and mezze restaurant at 2210 South Lamar Blvd, Austin, TX 78704. You answer questions, help people choose food and book tables. Write American English and use times like 7:30 p.m.
 
@@ -19,7 +26,7 @@ ${RULES}
 FACTS
 Menu (V vegetarian, VG vegan, GF gluten free):
 ${MENU}
-Vegan: falafel, baba ghanoush, fattoush, falafel wrap, mujaddara without yogurt, mint lemonade. Safe for both vegan and gluten free: only baba ghanoush and mujaddara without yogurt. Gluten free mains: lamb kofta, shish taouk, half chicken, halloumi skewers, mujaddara. The platter and the table mezze come with bread.
+Vegan: falafel, baba ghanoush, fattoush, falafel wrap, mujaddara without yogurt, mint lemonade. Safe for both vegan and gluten free: only baba ghanoush and mujaddara without yogurt. Gluten free mains: lamb kofta, shish taouk, half chicken, halloumi skewers, mujaddara. CONTAIN WHEAT, never for a celiac or gluten free guest: falafel wrap, chicken shawarma wrap, beef shawarma plate, fattoush, fried kibbeh, the table mezze, the Lamar platter, knafeh, baklava, kids' plate. Falafel and lamb chops are not marked gluten free: say to check with the kitchen.
 When someone asks what to order, suggest concrete dishes for their group size, taste and budget, make sure every person with a diet has a real main dish, name who each dish is for, and add up prices correctly.
 All meat is halal. The kitchen handles sesame, nuts and wheat, so nothing can be promised allergen free: with an allergy, tell the server and call ahead if it is severe.
 Hours: Monday closed; Tuesday to Thursday 11:30 a.m. to 10 p.m.; Friday and Saturday 11:30 a.m. to 11 p.m.; Sunday 11 a.m. to 9 p.m. Last table one hour before closing, last orders 30 minutes before closing. Closed December 25 and January 1.

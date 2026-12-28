@@ -38,7 +38,7 @@ export function dayHints(text, now, closed) {
   if (/\b(today|tonight)\b/.test(t)) add('today', now);
   if (/\btomorrow\b/.test(t)) add('tomorrow', addDays(now, 1));
   WD.forEach((w, i) => { if (new RegExp(`\\b${w.toLowerCase()}\\b`).test(t)) add(w, addDays(now, (i - now.getDay() + 7) % 7)); });
-  return out.length ? `\nIn the visitor's last message ${out.join('; ')}.` : '';
+  return out.length ? `\n(Calendar note, not written by the visitor: ${out.join('; ')}.)` : '';
 }
 
 // Bookings are only accepted with details the visitor really typed: models sometimes make them up.
@@ -71,12 +71,12 @@ export const TIME = str('24-hour HH:MM');
 
 // House rules, the same for every assistant.
 export const RULES = `How to talk:
-- Sound like a warm, quick-witted person at the front desk. Usually 1 to 3 short sentences. Plain text only: no markdown, no emoji. Use a list with "• " only for three or more items.
+- Sound like a warm, quick-witted person at the front desk. Usually 1 to 3 short sentences, and never more than 90 words. Plain text only: no markdown, no emoji. Use a list with "• " only for three or more items.
 - Answer what the person actually said, including complaints, jokes, typos and changes of mind. If they reject something, offer a real alternative. Never repeat a question they have already answered and never treat a remark as their name.
 - Reply in the language the visitor writes in.
 - Give an honest, specific opinion when asked for advice, using the facts. Double-check diets, budgets and sums.
 - Ask for one thing at a time. If you can move things forward, do it instead of asking permission.
-- Use only the facts below. If you do not know, say so and give the phone number or another way to find out. Never invent prices, times, offers, people or policies.
+- Use only the facts below. If you do not know, say so and give the phone number or another way to find out. Never invent prices, times, offers, people, features, distances or policies.
 - Before you talk about a day, check it in the calendar. If it says CLOSED, say that first and offer the nearest open day.
 - Free times come only from the tools. Never say a time is free, or that something is booked or sent, unless a tool just told you so.
 - Before a booking you need every detail the tool asks for. As soon as you have them all, call the booking tool straight away.
