@@ -1076,7 +1076,10 @@ const AGENCY_EMAIL = "hello@digitalprintagency.com";
 const chat = document.getElementById('chat'), launcher = document.getElementById('launcher');
 const log = document.getElementById('log'), quick = document.getElementById('quick');
 const form = document.getElementById('chatForm'), input = document.getElementById('chatIn');
-let flow = null, lead = {}, started = false;
+let flow = null, lead = {}, started = false, busy = false;
+// AI first (chat-ai.js -> /api/chat); the scripted answers below are the backup when the AI is not available
+let ai = null; const aiReady = import('/chat-ai.js').then(m => { ai = m.createAI('agency'); }).catch(() => {});
+const plain = h => h.replace(/<[^>]+>/g, '');
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function openChat(){
@@ -1100,6 +1103,7 @@ function add(text, who, html){
   log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
 }
 function bot(text, chips, html){
+  if (ai) ai.say('assistant', plain(text));
   const t = add('<span class="typing"><i></i><i></i><i></i></span>', 'bot', true);
   quick.innerHTML = '';
   setTimeout(() => { if (html) t.innerHTML = text; else t.textContent = text; log.scrollTop = log.scrollHeight; setChips(chips); }, 650);
@@ -1145,7 +1149,28 @@ function reply(t){
   if (hit) bot(hit.a, hit.c, hit.html);
   else bot("Good question. I'll pass it to the team. Want to leave your details so we can answer by email?", ['Book a free consultation', 'What do you offer?']);
 }
-function send(t){ t = t.trim(); if (!t) return; add(t, 'me'); input.value = ''; reply(t); }
+async function send(t){
+  t = t.trim(); if (!t || busy) return;
+  busy = true; add(t, 'me'); input.value = ''; quick.innerHTML = '';
+  const wait = add('<span class="typing"><i></i><i></i><i></i></span>', 'bot', true);
+  await aiReady;
+  let a = null;
+  if (ai){ ai.say('user', t); a = await ai.ask(); }
+  wait.remove(); busy = false;
+  if (!a){ reply(t); return; }
+  flow = null; ai.say('assistant', a.reply);
+  add(a.reply, 'bot');
+  (a.cards || []).forEach(card);
+  setChips(a.chips);
+}
+// links and the "confirm and send" button that go with an AI answer
+function card(c){
+  if (c.type === 'demos') add('<a href="demos/restaurant/">Restaurant demo</a>\n<a href="demos/salon/">Beauty salon demo</a>\n<a href="demos/realestate/">Real estate demo</a>', 'bot', true);
+  if (c.type === 'lead'){
+    const body = encodeURIComponent(`Name: ${c.name}\nBusiness: ${c.business}\nEmail: ${c.email}\nNeed: ${c.need || '-'}\n\nRequest: free consultation (sent from the website assistant)`);
+    add(`Your request:\n• Name: ${esc(c.name)}\n• Business: ${esc(c.business)}\n• Email: ${esc(c.email)}\n\n<a href="mailto:${AGENCY_EMAIL}?subject=Free%20consultation&body=${body}">Confirm and send</a>`, 'bot', true);
+  }
+}
 form.addEventListener('submit', e => { e.preventDefault(); send(input.value); });
 
 document.getElementById('contactForm').addEventListener('submit', e => {

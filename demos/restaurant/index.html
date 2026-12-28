@@ -498,41 +498,17 @@ footer .bottom a{color:var(--oil2)}
     <input id="msg" placeholder="Ask about tables, menu, parking…" maxlength="300">
     <button type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h12M9 3l6 6-6 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </form>
-  <div class="powered">Demo assistant by <a href="/">DigitalPrint Agency</a></div>
+  <div class="powered">AI demo assistant by <a href="/">DigitalPrint Agency</a></div>
 </section>
 
-<script>
+<script type="module">
+import {DAYS, HOURS, fmtT, taken, makeCalendar} from './data.js';
+import {createAI, ticket, looksLikeName} from '/chat-ai.js';
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- dates and times (opening hours drive everything) ---------- */
-  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  // last seating = closing minus 1 hour
-  const HOURS = {0:[11*60,20*60],1:null,2:[690,21*60],3:[690,21*60],4:[690,21*60],5:[690,22*60],6:[690,22*60]};
-  const fmtT = m => { let h = Math.floor(m/60), mm = m%60, ap = h>=12?'p.m.':'a.m.'; h = h%12||12; return h + ':' + String(mm).padStart(2,'0') + ' ' + ap; };
-  const now = new Date();
-  function dayList(n=14){
-    const out=[]; for(let i=0;i<n;i++){ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i); if(HOURS[d.getDay()]&&!['12-25','01-01'].includes(String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))) out.push(d); } return out;
-  }
-  function dayLabel(d){
-    const diff = Math.round((d - new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
-    if(diff===0) return 'tonight'; if(diff===1) return 'tomorrow';
-    if(diff<7) return 'this ' + DAYS[d.getDay()];
-    return DAYS[d.getDay()].slice(0,3) + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate();
-  }
-  function longDay(d){ return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate(); }
-  function slotsFor(d){
-    const h = HOURS[d.getDay()]; if(!h) return [];
-    const isToday = d.toDateString()===now.toDateString();
-    const earliest = isToday ? now.getHours()*60 + now.getMinutes() + 45 : 0;
-    const out=[]; for(let m=Math.max(h[0],17*60-30);m<=h[1];m+=30){ if(m>=earliest) out.push(m); }
-    if(!out.length && !isToday) for(let m=h[0];m<=h[1];m+=30) out.push(m);
-    return out;
-  }
-  // deterministic "fully booked" slots so the demo looks real
-  const taken = (d,m,p) => ((d.getDate()*7 + m/30 + p*3) % 5) === 0;
+  const now = new Date(), {dayList, dayLabel, longDay, slotsFor} = makeCalendar(now);
 
   /* ---------- hero booking sentence ---------- */
   const bParty=$('#bParty'), bDay=$('#bDay'), bTime=$('#bTime');
@@ -583,16 +559,28 @@ footer .bottom a{color:var(--oil2)}
   addEventListener('keydown',e=>{ if(e.key==='Escape'&&chat.classList.contains('open')) closeChat(); });
 
   const scroll=()=>{ log.scrollTop=log.scrollHeight; };
-  function addMe(t){ const m=document.createElement('div'); m.className='m me'; m.textContent=t; log.appendChild(m); scroll(); }
+  function addMe(t){ const m=document.createElement('div'); m.className='m me'; m.textContent=t; log.appendChild(m); ai.say('user',t); scroll(); }
   function clearChips(){ log.querySelectorAll('.chips').forEach(c=>c.remove()); }
   function chips(list, cls=''){
     if(!list||!list.length) return; const w=document.createElement('div'); w.className='chips';
-    list.forEach(c=>{ const b=document.createElement('button'); b.type='button'; b.className='chip '+cls; const label=typeof c==='string'?c:c.l; b.textContent=label; b.onclick=()=>{ clearChips(); addMe(label); handle(typeof c==='string'?c:c.v, label); }; w.appendChild(b); });
+    list.forEach(c=>{ const b=document.createElement('button'); b.type='button'; b.className='chip '+cls; const label=typeof c==='string'?c:c.l; b.textContent=label; b.onclick=()=>{ if(busy) return; clearChips(); addMe(label); talk(()=>handle(typeof c==='string'?c:c.v, label)); }; w.appendChild(b); });
     log.appendChild(w); scroll();
   }
   function bot(text, opts={}){
-    busy=true; const t=document.createElement('div'); t.className='m bot typing'; t.innerHTML='<i></i><i></i><i></i>'; log.appendChild(t); scroll();
+    busy=true; ai.say('assistant', text.replace(/<[^>]+>/g,'')); const t=document.createElement('div'); t.className='m bot typing'; t.innerHTML='<i></i><i></i><i></i>'; log.appendChild(t); scroll();
     return new Promise(r=>setTimeout(()=>{ t.remove(); const m=document.createElement('div'); m.className='m bot'; if(opts.html) m.innerHTML=text; else m.textContent=text; log.appendChild(m); if(opts.node) log.appendChild(opts.node); chips(opts.chips, opts.chipCls); scroll(); busy=false; r(); }, reduce?60:Math.min(1100, 380 + text.length*6)));
+  }
+  /* AI first (chat-ai.js -> /api/chat); the scripted answers below are the backup when the AI is not available */
+  const ai=createAI('restaurant');
+  async function talk(backup){
+    if(busy) return; busy=true;
+    const t=document.createElement('div'); t.className='m bot typing'; t.innerHTML='<i></i><i></i><i></i>'; log.appendChild(t); scroll();
+    const a=await ai.ask(); t.remove(); busy=false;
+    if(!a) return backup();
+    flow=null; ai.say('assistant',a.reply);
+    const m=document.createElement('div'); m.className='m bot'; m.textContent=a.reply; log.appendChild(m);
+    (a.cards||[]).forEach(c=>log.appendChild(ticket(c)));
+    chips(a.chips); scroll();
   }
   const MAIN=['Book a table','See the menu','Vegan or gluten free?','Opening hours','Private events'];
   function greet(){ bot("Hi, I'm Olive. I can book you a table, answer menu questions or help plan a group dinner. What can I do for you?",{chips:MAIN}); }
@@ -674,7 +662,7 @@ footer .bottom a{color:var(--oil2)}
       if(flow.step==='party'){ const p=t==='7+'?7:parseParty(t)||parseInt(t,10); if(!p) return bot('How many guests? A number is perfect.'); if(p>18){ flow=null; return bot(`For ${p} guests you'd want a private space. Shall I send the event pack?`,{chips:[{l:'Send me the event pack',v:'eventpack'},'Private events']}); } flow.party=p; return askDay(); }
       if(flow.step==='day'){ let i=t.startsWith('day:')?+t.slice(4):parseDay(t); if(i===null||i<0) return bot("We're open Tuesday to Sunday. Which day works?",{chips:days.slice(0,6).map((d,i)=>({l:cap1(dayLabel(d)),v:'day:'+i}))}); flow.day=i; return askTime(); }
       if(flow.step==='time'){ const m=t.startsWith('time:')?+t.slice(5):parseTime(t); if(m===null) return askTime(); const d=days[flow.day], h=HOURS[d.getDay()]; if(m<h[0]||m>h[1]) return bot(`Our last seating ${dayLabel(d)} is ${fmtT(h[1])}. Pick a time:`,{chips:slotsFor(d).filter(x=>!taken(d,x,flow.party)).slice(-6).map(x=>({l:fmtT(x),v:'time:'+x})),chipCls:'time'}); flow.time=m; return checkSlot(); }
-      if(flow.step==='name'){ const n=t.replace(/^(it'?s|my name is|name is|i'?m|under)\s+/i,'').slice(0,40); if(n.length<2) return bot('Just a first name is fine.'); flow.name=n.replace(/\b\w/g,c=>c.toUpperCase()); flow.step='phone'; return bot(`Thanks, ${flow.name}. And a mobile number for the reminder text?`); }
+      if(flow.step==='name'){ const n=t.replace(/^(it'?s|my name is|name is|i'?m|under)\s+/i,'').slice(0,40); if(!looksLikeName(n)){ if(/time|day|later|earlier|another|different|change|work/i.test(t)) return askDay(); if(/cancel|stop|never ?mind/i.test(t)){ flow=null; return bot('No problem, nothing is booked. Anything else?',{chips:MAIN}); } return bot('What name should I put the booking under? Just a first name is fine.'); } flow.name=n.replace(/\b\w/g,c=>c.toUpperCase()); flow.step='phone'; return bot(`Thanks, ${flow.name}. And a mobile number for the reminder text?`); }
       if(flow.step==='phone'){ const digits=t.replace(/\D/g,''); if(digits.length<10||digits.length>13) return bot('That number looks short. Could you send it with the area code? For example (512) 555-0100.'); flow.phone=digits.length===10?`(${digits.slice(0,3)}) ${digits.slice(3,6)}-${digits.slice(6)}`:'+'+digits; return confirm(); }
       if(flow.step==='eventEmail'){ if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t)) return bot("That email doesn't look complete. Could you check it?"); flow=null; return bot(`Thank you. Nadia will email ${t} with dates, menus and prices within one business day. (In this demo, nothing is sent.)`,{chips:['Book a regular table','See the menu']}); }
     }
@@ -693,16 +681,16 @@ footer .bottom a{color:var(--oil2)}
   const _handle=handle;
   handle = async (raw,label)=>{ if(flow&&flow.step==='note'){ const t=String(raw).trim(); flow=null; return bot(`Lovely, the team will know it's ${t.slice(0,30)}'s birthday. Anything else?`,{chips:['Parking?','No, thanks']}); } return _handle(raw,label); };
 
-  $('#composer').addEventListener('submit',e=>{ e.preventDefault(); const v=input.value.trim(); if(!v||busy) return; input.value=''; clearChips(); addMe(v); handle(v); });
+  $('#composer').addEventListener('submit',e=>{ e.preventDefault(); const v=input.value.trim(); if(!v||busy) return; input.value=''; clearChips(); addMe(v); talk(()=>handle(v)); });
 
   // hero sentence hands off to the assistant with everything prefilled
   $('#bookForm').addEventListener('submit',e=>{
     e.preventDefault(); const p=+bParty.value, di=+bDay.value, m=+bTime.value;
-    openChat(); const go=()=>{ clearChips(); if(p>10){ addMe('A table for 11 or more'); return handle('private events'); } addMe(`A table for ${p}, ${dayLabel(days[di])} at ${fmtT(m)}`); startBooking({party:p,day:di,time:m}); };
+    openChat(); const go=()=>{ if(busy) return; clearChips(); if(p>10){ addMe('A table for 11 or more'); return talk(()=>handle('private events')); } addMe(`A table for ${p}, ${dayLabel(days[di])} at ${fmtT(m)}`); talk(()=>startBooking({party:p,day:di,time:m})); };
     if(log.childElementCount<2) setTimeout(go, reduce?100:1300); else go();
   });
-  $$('[data-open-book]').forEach(b=>b.addEventListener('click',()=>{ openChat(); const go=()=>{ clearChips(); addMe('Book a table'); handle('Book a table'); }; if(log.childElementCount<2) setTimeout(go, reduce?100:1300); else if(!flow) go(); }));
-  $$('[data-ask]').forEach(b=>b.addEventListener('click',e=>{ e.preventDefault(); openChat(); const q=b.dataset.ask; const go=()=>{ clearChips(); addMe(q); handle(q); }; if(log.childElementCount<2) setTimeout(go, reduce?100:1300); else go(); }));
+  $$('[data-open-book]').forEach(b=>b.addEventListener('click',()=>{ openChat(); const go=()=>{ if(busy) return; clearChips(); addMe('Book a table'); talk(()=>handle('Book a table')); }; if(log.childElementCount<2) setTimeout(go, reduce?100:1300); else if(!flow) go(); }));
+  $$('[data-ask]').forEach(b=>b.addEventListener('click',e=>{ e.preventDefault(); openChat(); const q=b.dataset.ask; const go=()=>{ if(busy) return; clearChips(); addMe(q); talk(()=>handle(q)); }; if(log.childElementCount<2) setTimeout(go, reduce?100:1300); else go(); }));
 })();
 </script>
 </body>

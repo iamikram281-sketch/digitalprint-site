@@ -433,66 +433,18 @@ footer .bottom a{color:var(--blush)}
     <input id="msg" placeholder="Ask about prices, stylists, times…" maxlength="300">
     <button type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h12M9 3l6 6-6 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </form>
-  <div class="powered">Demo assistant by <a href="/">DigitalPrint Agency</a></div>
+  <div class="powered">AI demo assistant by <a href="/">DigitalPrint Agency</a></div>
 </section>
 
-<script>
+<script type="module">
+import {SERVICES,GROUPS,STYLISTS,NAILTECH,DAYS,MON,fmtT,fmtDur,cap1,svcById,stById,priceFor,makeDiary} from './data.js';
+import {createAI, ticket, looksLikeName} from '/chat-ai.js';
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  /* ---------- data ---------- */
-  const SERVICES = [
-    {g:'cut',id:'cut',n:'Restyle cut and blow-dry',d:'A new shape, with a consultation and finish.',p:68,min:60},
-    {g:'cut',id:'trim',n:'Cut and finish',d:'Keeping your shape fresh. Every 6 to 10 weeks.',p:58,min:45},
-    {g:'cut',id:'curly',n:'Curly cut and define',d:'Dry cut curl by curl, then wash, products and diffuse.',p:78,min:90},
-    {g:'cut',id:'blow',n:'Wash and blow-dry',d:'Smooth, bouncy or waves. Long hair add £8.',p:36,min:45},
-    {g:'cut',id:'mens',n:'Short cut',d:'Clipper or scissor cut for short hair, with a wash.',p:34,min:30},
-    {g:'colour',id:'consult',n:'Colour consultation',d:'Free. We agree the shade and give you a firm price.',p:0,min:30},
-    {g:'colour',id:'balayage',n:'Balayage',d:'Hand-painted, soft root, includes toner and Olaplex.',p:165,min:180,colour:1},
-    {g:'colour',id:'highlights',n:'Half head highlights',d:'Foils through the top and sides, with toner.',p:110,min:120,colour:1},
-    {g:'colour',id:'roots',n:'Root colour',d:'Covers greys or regrowth up to 3 cm.',p:62,min:75,colour:1},
-    {g:'colour',id:'gloss',n:'Gloss and tone',d:'Refreshes faded colour and adds shine.',p:45,min:45,colour:1},
-    {g:'colour',id:'correct',n:'Colour correction',d:'Priced at your free consultation.',p:null,min:240,colour:1},
-    {g:'care',id:'olaplex',n:'Olaplex bond treatment',d:'Rebuilds broken bonds after bleaching.',p:35,min:30},
-    {g:'care',id:'scalp',n:'Scalp ritual and massage',d:'Exfoliating scrub, mask and 15-minute massage.',p:42,min:45},
-    {g:'care',id:'keratin',n:'Smoothing keratin',d:'Frizz-free for up to 4 months.',p:190,min:150},
-    {g:'nails',id:'gel',n:'Gel manicure',d:'Shape, cuticle care and a gloss that lasts 2 to 3 weeks.',p:38,min:45},
-    {g:'nails',id:'pedi',n:'Gel pedicure',d:'Soak, file, scrub and gel colour.',p:48,min:60},
-    {g:'nails',id:'brows',n:'Brow lamination and tint',d:'Fuller, brushed-up brows for 6 weeks.',p:52,min:45},
-  ];
-  const GROUPS = {cut:['g-cut','Cut & finish','Every cut includes a wash, a head massage and a finish.'],colour:['g-colour','Colour','A patch test is needed 48 hours before any colour if you are new to us.'],care:['g-care','Treatments','Add any treatment to a cut or colour.'],nails:['g-nails','Nails & brows','In our quiet room at the back of the salon.']};
-  const STYLISTS = [
-    {id:'maya',n:'Maya Brooks',lvl:'Senior',spec:'Balayage and blonding',bio:'Nine years in colour, trained at the Wella Studio. Known for colour that grows out without a hard line.',up:10,off:[3],img:'img/maya.jpg'},
-    {id:'hannah',n:'Hannah Price',lvl:'Creative Director',spec:'Precision cuts and bobs',bio:'Founded Velvet & Co. in 2017 after ten years in Mayfair. Hannah will tell you honestly what suits you.',up:20,off:[2],img:'img/hannah.jpg'},
-    {id:'sophie',n:'Sophie Lane',lvl:'Stylist',spec:'Curly and textured hair',bio:'Certified in dry cutting for curls and coils. Leaves you with a routine you can do at home.',up:0,off:[4],img:'img/sophie.jpg'},
-  ];
-  const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const HOURS={0:[660,1020],1:null,2:[600,1140],3:[600,1140],4:[600,1200],5:[600,1200],6:[540,1080]};
-  const CLOSED=['12-25','12-26','01-01'];
-  const now=new Date(), today0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const fmtT=m=>{let h=Math.floor(m/60),mm=m%60,ap=h>=12?'pm':'am';h=h%12||12;return h+(mm?':'+String(mm).padStart(2,'0'):'')+' '+ap;};
-  const key=d=>String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const isOpen=d=>HOURS[d.getDay()]&&!CLOSED.includes(key(d));
-  const days=[];for(let i=0;days.length<14&&i<30;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);if(isOpen(d))days.push(d);}
-  const diffD=d=>Math.round((d-today0)/864e5);
-  const dayLabel=d=>{const x=diffD(d);if(x===0)return'today';if(x===1)return'tomorrow';return DAYS[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MON[d.getMonth()];};
-  const longDay=d=>DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
-  const fmtDur=m=>{const h=Math.floor(m/60),r=m%60;return (h?h+(h>1?' hrs':' hr'):'')+(h&&r?' ':'')+(r?r+' min':'');};
-  const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
-  const svcById=id=>SERVICES.find(s=>s.id===id), stById=id=>STYLISTS.find(s=>s.id===id);
-  const priceFor=(svc,st)=>svc.p==null?null:Math.round(svc.p*(1+(st?st.up:0)/100));
-  // deterministic diary so the demo feels lived in
-  function slots(d,st,svc){
-    if(!isOpen(d)||st.off.includes(d.getDay())) return [];
-    const [o,c]=HOURS[d.getDay()], len=svc?svc.min:60, earliest=diffD(d)===0?now.getHours()*60+now.getMinutes()+60:0;
-    const out=[];const seed=d.getDate()*13+st.id.length*7;
-    for(let m=o;m+len<=c;m+=30){ if(m<earliest) continue; if(((m/30)+seed)%4===0||((m/30)*3+seed)%7===0) continue; out.push(m); }
-    return out;
-  }
-  function nextFree(st){ for(const d of days){ const s=slots(d,st); if(s.length) return {d,m:s[0]}; } return null; }
+  const now=new Date(), {days,diffD,dayLabel,longDay,slots,nextFree}=makeDiary(now);
 
   /* ---------- render services ---------- */
   const body=$('#svcBody'); let html='';
@@ -533,11 +485,23 @@ footer .bottom a{color:var(--blush)}
   fab.addEventListener('click',openChat); $('#chatClose').addEventListener('click',closeChat);
   addEventListener('keydown',e=>{ if(e.key==='Escape'&&chat.classList.contains('open')) closeChat(); });
   const scroll=()=>{ log.scrollTop=log.scrollHeight; };
-  function addMe(t){ const m=document.createElement('div'); m.className='m me'; m.textContent=t; log.appendChild(m); scroll(); }
+  function addMe(t){ const m=document.createElement('div'); m.className='m me'; m.textContent=t; log.appendChild(m); ai.say('user',t); scroll(); }
   const clearChips=()=>log.querySelectorAll('.chips').forEach(c=>c.remove());
-  function chips(list){ if(!list||!list.length) return; const w=document.createElement('div'); w.className='chips'; list.forEach(c=>{ const o=typeof c==='string'?{l:c,v:c}:c; const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=o.l; b.onclick=()=>{ if(busy) return; clearChips(); addMe(o.l); handle(o.v); }; w.appendChild(b); }); log.appendChild(w); scroll(); }
-  function bot(text,o={}){ busy=true; const t=document.createElement('div'); t.className='m bot typing'; t.innerHTML='<i></i><i></i><i></i>'; log.appendChild(t); scroll();
+  function chips(list){ if(!list||!list.length) return; const w=document.createElement('div'); w.className='chips'; list.forEach(c=>{ const o=typeof c==='string'?{l:c,v:c}:c; const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=o.l; b.onclick=()=>{ if(busy) return; clearChips(); addMe(o.l); talk(()=>handle(o.v)); }; w.appendChild(b); }); log.appendChild(w); scroll(); }
+  function bot(text,o={}){ busy=true; ai.say('assistant',text.replace(/<[^>]+>/g,'')); const t=document.createElement('div'); t.className='m bot typing'; t.innerHTML='<i></i><i></i><i></i>'; log.appendChild(t); scroll();
     return new Promise(r=>setTimeout(()=>{ t.remove(); const m=document.createElement('div'); m.className='m bot'; if(o.html) m.innerHTML=text; else m.textContent=text; log.appendChild(m); if(o.node) log.appendChild(o.node); chips(o.chips); scroll(); busy=false; r(); }, reduce?60:Math.min(1100,380+text.length*6))); }
+  /* AI first (chat-ai.js -> /api/chat); the scripted answers below are the backup when the AI is not available */
+  const ai=createAI('salon');
+  async function talk(backup){
+    if(busy) return; busy=true;
+    const t=document.createElement('div'); t.className='m bot typing'; t.innerHTML='<i></i><i></i><i></i>'; log.appendChild(t); scroll();
+    const a=await ai.ask(); t.remove(); busy=false;
+    if(!a) return backup();
+    flow=null; ai.say('assistant',a.reply);
+    const m=document.createElement('div'); m.className='m bot'; m.textContent=a.reply; log.appendChild(m);
+    (a.cards||[]).forEach(c=>log.appendChild(ticket(c)));
+    chips(a.chips); scroll();
+  }
   const MAIN=['Book an appointment','Prices','Which stylist for me?','Patch tests','Opening hours'];
   const greet=()=>bot("Hi, welcome to Velvet & Co. I can book you in, check prices or help you choose a stylist. What would you like?",{chips:MAIN});
   const afterGreet=fn=>{ openChat(); if(log.childElementCount<2) setTimeout(fn, reduce?100:1300); else fn(); };
@@ -565,7 +529,6 @@ footer .bottom a{color:var(--blush)}
     const note=flow.note||''; flow.note=''; bot(`${note}Which day suits you${st.id!=='nails'?' for '+st.n.split(' ')[0]:''}?`,{chips:ds.map(x=>({l:cap1(dayLabel(x.d)),v:'day:'+x.i}))}); }
   function askTime(){ flow.step='time'; const d=days[flow.day], s=slots(d,curSt(),svcById(flow.svc)); const pick=s.filter((m,i)=>i%Math.max(1,Math.floor(s.length/8))===0).slice(0,8);
     const note=flow.note||''; flow.note=''; bot(`${note}Free times ${dayLabel(d)}:`,{chips:pick.map(m=>({l:fmtT(m),v:'time:'+m}))}); }
-  const NAILTECH={id:'nails',n:'Amara (nail tech)',off:[3],up:0,spec:'Nails and brows'};
   const curSt=()=>flow.st==='nails'?NAILTECH:stById(flow.st);
   function confirmB(){
     const svc=svcById(flow.svc), st=curSt(), d=days[flow.day], pr=priceFor(svc,st.id==='nails'?null:st), ref='VC-'+Math.floor(1000+Math.random()*9000);
@@ -610,7 +573,7 @@ footer .bottom a{color:var(--blush)}
     if(t.startsWith('time:')&&flow){ flow.time=+t.slice(5); return next(); }
     if(flow){
       if(flow.step==='wedding'){ flow=null; return bot(`Thank you. We still have bridal availability around ${t.slice(0,40)}. Leave your email in a message and Hannah will send our bridal guide with prices. (In this demo nothing is sent.)`,{chips:['Prices']}); }
-      if(flow.step==='name'){ const n=t.replace(/^(it'?s|my name is|name is|i'?m)\s+/i,'').slice(0,40); if(n.length<2) return bot('Just your first name is fine.'); flow.name=n.replace(/\b\w/g,c=>c.toUpperCase()); return next(); }
+      if(flow.step==='name'){ const n=t.replace(/^(it'?s|my name is|name is|i'?m)\s+/i,'').slice(0,40); if(!looksLikeName(n)){ if(/time|later|earlier|another|different|change|work/i.test(t)){ delete flow.time; delete flow.day; flow.note='No problem, let\'s find another time. '; return next(); } if(/cancel|stop|never ?mind/i.test(t)){ flow=null; return bot('No problem, nothing is booked. Anything else?',{chips:MAIN}); } return bot('What name is the appointment for? Just your first name is fine.'); } flow.name=n.replace(/\b\w/g,c=>c.toUpperCase()); return next(); }
       if(flow.step==='phone'){ const dg=t.replace(/\D/g,''); if(dg.length<10||dg.length>13) return bot('That number looks too short. Could you send your full mobile, like 07700 900123?'); flow.phone=dg.startsWith('44')?'+'+dg:dg.length===11?dg.slice(0,5)+' '+dg.slice(5):dg; return next(); }
       if(flow.step==='patch'){ flow.patch=/^y/i.test(t); return next(); }
       const s=findSvc(t), st=findSt(t), d=parseDay(t), tm=parseTime(t);
@@ -633,14 +596,14 @@ footer .bottom a{color:var(--blush)}
     return bot("I'm not sure about that one, but the team can help on 020 7946 0321. I can book appointments and answer questions about prices, stylists and patch tests.",{chips:MAIN});
   }
 
-  $('#composer').addEventListener('submit',e=>{ e.preventDefault(); const v=input.value.trim(); if(!v||busy) return; input.value=''; clearChips(); addMe(v); handle(v); });
-  $$('[data-book]').forEach(b=>b.addEventListener('click',()=>afterGreet(()=>{ if(flow) return; clearChips(); addMe('Book an appointment'); handle('Book an appointment'); })));
-  $$('[data-ask]').forEach(b=>b.addEventListener('click',e=>{ e.preventDefault(); const q=b.dataset.ask; afterGreet(()=>{ clearChips(); addMe(q); handle(q); }); }));
+  $('#composer').addEventListener('submit',e=>{ e.preventDefault(); const v=input.value.trim(); if(!v||busy) return; input.value=''; clearChips(); addMe(v); talk(()=>handle(v)); });
+  $$('[data-book]').forEach(b=>b.addEventListener('click',()=>afterGreet(()=>{ if(flow||busy) return; clearChips(); addMe('Book an appointment'); talk(()=>handle('Book an appointment')); })));
+  $$('[data-ask]').forEach(b=>b.addEventListener('click',e=>{ e.preventDefault(); const q=b.dataset.ask; afterGreet(()=>{ if(busy) return; clearChips(); addMe(q); talk(()=>handle(q)); }); }));
   document.addEventListener('click',e=>{
     const sv=e.target.closest('[data-svc]'), st=e.target.closest('[data-st]'), q=e.target.closest('[data-quick]');
-    if(sv){ const svc=svcById(sv.dataset.svc); afterGreet(()=>{ clearChips(); addMe('Book '+svc.n.toLowerCase()); flow=null; startBooking({svc:svc.id}); }); }
-    if(st){ const s=stById(st.dataset.st); afterGreet(()=>{ clearChips(); addMe('Book with '+s.n.split(' ')[0]); flow=null; startBooking({st:s.id}); }); }
-    if(q){ const [id,di,m]=q.dataset.quick.split('|'); const s=stById(id); afterGreet(()=>{ clearChips(); addMe(`${s.n.split(' ')[0]} at ${fmtT(+m)}, ${dayLabel(days[+di])}`); flow=null; startBooking({st:id,day:+di,time:+m,svcAsk:true}); }); }
+    if(sv){ const svc=svcById(sv.dataset.svc); afterGreet(()=>{ if(busy) return; clearChips(); addMe('Book '+svc.n.toLowerCase()); flow=null; talk(()=>startBooking({svc:svc.id})); }); }
+    if(st){ const s=stById(st.dataset.st); afterGreet(()=>{ if(busy) return; clearChips(); addMe('Book with '+s.n.split(' ')[0]); flow=null; talk(()=>startBooking({st:s.id})); }); }
+    if(q){ const [id,di,m]=q.dataset.quick.split('|'); const s=stById(id); afterGreet(()=>{ if(busy) return; clearChips(); addMe(`${s.n.split(' ')[0]} at ${fmtT(+m)}, ${dayLabel(days[+di])}`); flow=null; talk(()=>startBooking({st:id,day:+di,time:+m})); }); }
   });
 })();
 </script>
