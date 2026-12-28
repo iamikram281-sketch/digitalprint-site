@@ -76,13 +76,14 @@ export async function converse({ site, now, messages, done, notes = [], callMode
       log.push({ role: 'assistant', content: text }, { role: 'user', content: '(System check: you mentioned times you have not looked up. Call the look-up tool now, then answer the visitor again using only times it returns. Do not mention this check.)' });
       continue;
     }
-    const wrong = brain.check?.(text);
+    const wrong = brain.check?.(text, cards, done);
     if (wrong) {
       if (corrected) throw new Error('unsafe answer');
       corrected = true;
       log.push({ role: 'assistant', content: text }, { role: 'user', content: `(System check: ${wrong} Answer the visitor again. Do not mention this check.)` });
       continue;
     }
+    brain.extras?.(text, cards);
     return { reply: text, chips, cards, done: made, notes: found };
   }
   throw new Error('no answer');

@@ -15,7 +15,8 @@ export const closed = d => !isOpen(d);
 const WHEAT = /falafel wrap|shawarma|fattoush|kibbeh|mezze for the table|lamar platter|knafeh|baklava|kids['’] plate/i;
 export function check(text) {
   const bad = text.split(/\n|(?<=[.!?;]) /).some(l => WHEAT.test(l) && /gluten[- ]?free|\bGF\b|celiac|coeliac/i.test(l) && !/\bnot\b|n['’]t\b|contain|wheat|avoid|skip|except|never/i.test(l));
-  return bad ? 'You called a dish that contains wheat suitable for a gluten free or celiac guest. Correct it using the lists in the facts.' : '';
+  const bite = /celiac|coeliac|gluten/i.test(text) && /\b(small|tiny|little|one|single) (bite|taste|amount|bit|portion)\b/i.test(text);
+  return bad || bite ? 'You called a dish that contains wheat suitable for a gluten free or celiac guest, or suggested trying a little. Correct it using the lists in the facts.' : '';
 }
 
 export const maxTokens = 900;
@@ -26,7 +27,7 @@ ${RULES}
 FACTS
 Menu (V vegetarian, VG vegan, GF gluten free):
 ${MENU}
-Vegan: falafel, baba ghanoush, fattoush, falafel wrap, mujaddara without yogurt, mint lemonade. Safe for both vegan and gluten free: only baba ghanoush and mujaddara without yogurt. Gluten free mains: lamb kofta, shish taouk, half chicken, halloumi skewers, mujaddara. CONTAIN WHEAT, never for a celiac or gluten free guest: falafel wrap, chicken shawarma wrap, beef shawarma plate, fattoush, fried kibbeh, the table mezze, the Lamar platter, knafeh, baklava, kids' plate. Falafel and lamb chops are not marked gluten free: say to check with the kitchen.
+Vegan: falafel, baba ghanoush, fattoush, falafel wrap, mujaddara without yogurt, mint lemonade. Safe for both vegan and gluten free: only baba ghanoush and mujaddara without yogurt. Gluten free mains: lamb kofta, shish taouk, half chicken, halloumi skewers, mujaddara. For a celiac even one bite of wheat is harmful, so never suggest sharing or adapting a wheat dish. CONTAIN WHEAT, never for a celiac or gluten free guest: falafel wrap, chicken shawarma wrap, beef shawarma plate, fattoush, fried kibbeh, the table mezze, the Lamar platter, knafeh, baklava, kids' plate. Falafel and lamb chops are not marked gluten free: say to check with the kitchen.
 When someone asks what to order, suggest concrete dishes for their group size, taste and budget, make sure every person with a diet has a real main dish, name who each dish is for, and add up prices correctly.
 All meat is halal. The kitchen handles sesame, nuts and wheat, so nothing can be promised allergen free: with an allergy, tell the server and call ahead if it is severe.
 Hours: Monday closed; Tuesday to Thursday 11:30 a.m. to 10 p.m.; Friday and Saturday 11:30 a.m. to 11 p.m.; Sunday 11 a.m. to 9 p.m. Last table one hour before closing, last orders 30 minutes before closing. Closed December 25 and January 1.

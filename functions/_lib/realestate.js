@@ -80,7 +80,7 @@ function sendRequest(a, ctx) {
 
 function showHomes(a) {
   const list = [...new Set([].concat(a.home_ids || []).map(byId).filter(Boolean))].slice(0, 4);
-  return list.length ? { text: `Shown to the visitor with photo, price and size: ${list.map(h => `${h.a}, ${h.hood}, ${money(h.p)}, ${h.bd} beds`).join('; ')}. If any of them is over the visitor's budget or misses a wish, say so plainly. Do not repeat the details.`, card: { type: 'homes', ids: list.map(h => h.id) } } : 'No valid home ids.';
+  return list.length ? { text: `Shown to the visitor with photo, price and size: ${list.map(h => `${h.a}, ${h.hood}, ${money(h.p)}, ${h.bd} beds, ${h.tags.includes('pool') ? 'has a pool' : 'no pool'}, ${h.tags.includes('beach') ? 'near the beach' : 'not near the beach'}`).join('; ')}. If any of them is over the visitor's budget or misses a wish, say so plainly. Do not repeat the details.`, card: { type: 'homes', ids: list.map(h => h.id) } } : 'No valid home ids.';
 }
 
 export const run = (name, a, ctx) => name === 'show_homes' ? showHomes(a) : name === 'find_viewing_times' ? findTimes(a, ctx) : name === 'book_viewing' ? bookViewing(a, ctx) : name === 'send_request' ? sendRequest(a, ctx) : 'Unknown tool.';

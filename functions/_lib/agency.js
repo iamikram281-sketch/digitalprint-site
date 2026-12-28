@@ -26,6 +26,15 @@ Contact: the form and email address at the bottom of this page. Replies within o
 About Wix and similar tools be fair: they are a good choice for someone with time to build it alone; the difference here is that the work is done for them. Do not claim details about other products.
 When you give advice, connect it to the visitor's own type of business with one concrete example. For a consultation collect first name, business name and email, one at a time, then call request_consultation. The visitor then gets a button to confirm and send the request, so tell them to press it; the request is not sent before that.`;
 
+// "Press the button" without the button: make the model prepare the request first.
+export function check(text, cards, done) {
+  return /\b(button|press|confirm and send)\b/i.test(text) && !done.length && !cards.some(c => c.type === 'lead') ? 'There is no button yet. If you have name, business and email, call request_consultation now. Otherwise ask for what is missing.' : '';
+}
+// Links always come with a mention of the demos.
+export function extras(text, cards) {
+  if (/olive house|velvet|harbor key|demo (web)?sites?/i.test(text) && !cards.some(c => c.type === 'demos')) cards.push({ type: 'demos' });
+}
+
 export const tools = [
   tool('show_demos', 'Show the visitor links to the three demo websites.', {}),
   tool('request_consultation', 'Prepare the request for a free consultation.', { name: str('as the visitor wrote it'), business: str('business name'), email: str('as the visitor wrote it'), need: str('what they want, in a few words') }, ['name', 'business', 'email']),

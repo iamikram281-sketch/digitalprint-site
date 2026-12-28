@@ -61,6 +61,9 @@ out = await converse({ site: 'salon', now, messages: [{ role: 'user', content: '
 ok(out.reply === 'What is your name?');
 [seen, callModel] = play(Array(9).fill({ tool_calls: [{ function: { name: 'nope', arguments: 'x' } }] }));
 await assert.rejects(converse({ site: 'salon', now, messages: [{ role: 'user', content: 'x' }], done: [], callModel })); n++;
+[seen, callModel] = play([{ content: 'Press the button to confirm.' }, { tool_calls: [{ function: { name: 'request_consultation', arguments: '{"name":"Karim","business":"Karim Cuts","email":"k@k.com"}' } }] }, { content: 'Press the button to send it.' }]);
+out = await converse({ site: 'agency', now, messages: [{ role: 'user', content: 'karim, Karim Cuts, k@k.com' }], done: [], callModel });
+ok(out.cards[0].type === 'lead', 'the button is really there');
 // input
 ok(read({ site: 'constructor', messages: [{ role: 'user', text: 'x' }] }) === null && read({ site: 'salon', messages: [{ role: 'system', text: 'x' }] }) === null);
 ok(read({ site: 'salon', messages: [{ role: 'user', text: 'x'.repeat(9999) }] }).messages[0].content.length === 500);
@@ -72,7 +75,7 @@ ok(parseReply('What is your name? [[Confirm|Cancel]]').chips.length === 0 && par
 [seen, callModel] = play([{ content: 'Closed on Friday.' }]);
 await converse({ site: 'restaurant', now, messages: [{ role: 'user', content: 'dinner friday?' }], done: [], callModel });
 ok(/"Friday" is Friday 2027-01-01, and we are CLOSED/.test(seen[0].at(-1).content));
-for (const [t, bad] of [['Falafel wrap $13, vegan and gluten-free.', 1], ['Fattoush is vegan. Lamb kofta is gluten free.', 0], ['Skip the fattoush, it is not gluten free.', 0], ['Lamb kofta $24 (GF)', 0]]) ok(!!SITES.restaurant.check(t) === !!bad, t);
+for (const [t, bad] of [['Falafel wrap $13, vegan and gluten-free.', 1], ['Fattoush is vegan. Lamb kofta is gluten free.', 0], ['Skip the fattoush, it is not gluten free.', 0], ['Lamb kofta $24 (GF)', 0], ['Fattoush is not GF but a celiac can have a small bite.', 1]]) ok(!!SITES.restaurant.check(t) === !!bad, t);
 ok(!/HOURS/.test(SITES.salon.system(now)) && /from Thu 31 Dec/.test(SITES.salon.system(now)));
 ok(!looksLikeName('doesnt work i need another time') && looksLikeName('Anne-Marie O’Neil') && looksLikeName('Sara'));
 for (const s of Object.keys(SITES)) console.log(s, 'prompt', SITES[s].system(now).length, 'characters');
