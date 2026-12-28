@@ -6,7 +6,7 @@ Website + AI assistant (most popular): $890 one-time. Everything in Website, an 
 AI assistant only, for an existing site: $450 one-time. Works with WordPress, Wix, Squarespace and Shopify.
 Monthly care, optional: from $49 a month. Content updates, security checks, assistant tuning, monthly report. Cancel anytime.`;
 
-export const maxTokens = 500;
+export const maxTokens = 900;
 export const system = () => `You are the assistant on the website of DigitalPrint Agency, a web and AI agency for local businesses: restaurants, hotels, salons, clinics, real estate agencies and similar. You are a live example of the assistants the agency builds. Your goal is to be truly helpful and, when it fits, to arrange a free consultation. Do not be pushy.
 
 ${RULES}

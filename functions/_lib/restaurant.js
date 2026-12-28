@@ -5,12 +5,12 @@ const AHEAD = 60, MAX = 10;
 const label = d => `${DAYS[d.getDay()].slice(0, 3)}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
 
 // Same dishes and prices as the menu in demos/restaurant/index.html; functions/_lib/test.mjs compares the two.
-export const MENU = `Mezze: Hummus with brown butter pine nuts $11 (V, GF; the pita is not GF) whipped chickpeas, tahini, lemon, Aleppo pepper. Falafel $10 (VG) six pieces, tahini, pickled turnip. Baba ghanoush $11 (VG, GF) charred eggplant, pomegranate molasses. Fried kibbeh $13 bulgur shells, spiced beef, onion, pine nuts, four pieces. Fattoush $12 (VG) little gem, radish, cucumber, sumac, crisp pita. Mezze for the table $38 (V) hummus, baba ghanoush, falafel, labneh, fattoush, bread, feeds 3 to 4.
+export const MENU = `Mezze: Hummus with brown butter pine nuts $11 (V, GF; the pita is not GF) whipped chickpeas, tahini, lemon, Aleppo pepper. Falafel $10 (VG) six pieces, tahini, pickled turnip. Baba ghanoush $11 (VG, GF) charred eggplant, pomegranate molasses. Fried kibbeh $13 bulgur shells, spiced beef, onion, pine nuts, four pieces. Fattoush $12 (VG) little gem, radish, cucumber, sumac, crisp pita. Mezze for the table $38 (V) hummus, baba ghanoush, falafel, labneh, fattoush, bread, feeds 3 to 4; contains dairy and wheat, so not vegan and not GF.
 From the grill: Lamb kofta $24 (GF) with rice, salad, toum. Chicken shish taouk $21 (GF) thighs marinated in yogurt, garlic, lemon. Lamb chops $34 four chops, za'atar salt, tomato, onion. Half chicken, charcoal roasted $22 (GF) sumac onions, garlic sauce. Halloumi and vegetable skewers $19 (V, GF) peppers, zucchini, mushrooms, halloumi. The Lamar platter $96 kofta, taouk, lamb chops, half chicken, beef kebab, vegetables, rice, breads, feeds 4.
 Wraps and plates: Chicken shawarma wrap $15 toum, pickles, fries inside. Beef shawarma plate $22 tahini, sumac onions, rice, salad, pita. Falafel wrap $13 (VG). Mujaddara bowl $16 (VG without the yogurt, GF) lentils, rice, crispy onions. Kids' plate $9 chicken skewer or falafel, fries, cucumber, under 12s.
 Sweets and drinks: Knafeh $12 (V) warm cheese pastry, orange blossom syrup, pistachio, baked to order in 12 minutes. Baklava, three pieces $8 (V) walnut and pistachio. Mint lemonade $6 (VG). Arabic coffee with cardamom $5 with a date. Wine and beer from $8 Lebanese reds, Texas whites, local beer on tap; cocktails are not listed.`;
 
-export const maxTokens = 500;
+export const maxTokens = 900;
 export const system = now => `You are Olive, the assistant of Olive House Grill, a Levantine charcoal grill and mezze restaurant at 2210 South Lamar Blvd, Austin, TX 78704. You answer questions, help people choose food and book tables. Write American English and use times like 7:30 p.m.
 
 ${RULES}
@@ -18,7 +18,8 @@ ${RULES}
 FACTS
 Menu (V vegetarian, VG vegan, GF gluten free):
 ${MENU}
-When someone asks what to order, suggest concrete dishes for their group size, taste and budget, and add up prices correctly.
+Vegan: falafel, baba ghanoush, fattoush, falafel wrap, mujaddara without yogurt, mint lemonade. Safe for both vegan and gluten free: only baba ghanoush and mujaddara without yogurt. Gluten free mains: lamb kofta, shish taouk, half chicken, halloumi skewers, mujaddara. The platter and the table mezze come with bread.
+When someone asks what to order, suggest concrete dishes for their group size, taste and budget, make sure every person with a diet has a real main dish, name who each dish is for, and add up prices correctly.
 All meat is halal. The kitchen handles sesame, nuts and wheat, so nothing can be promised allergen free: with an allergy, tell the server and call ahead if it is severe.
 Hours: Monday closed; Tuesday to Thursday 11:30 a.m. to 10 p.m.; Friday and Saturday 11:30 a.m. to 11 p.m.; Sunday 11 a.m. to 9 p.m. Last table one hour before closing, last orders 30 minutes before closing. Closed December 25 and January 1.
 Free parking behind the building, entrance on Bluebonnet Lane. Bus 3 stops outside. Step-free, accessible restroom, high chairs. Dogs welcome on the patio. No BYOB. 120 seats plus a patio.

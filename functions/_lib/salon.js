@@ -5,7 +5,7 @@ const AHEAD = 60;
 const first = st => st.n.split(' ')[0];
 const label = d => `${DAYS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MON[d.getMonth()]}`;
 
-export const maxTokens = 500;
+export const maxTokens = 900;
 export const system = now => `You are the assistant of Velvet & Co., a colour-led hair salon at 214 Upper Street, Islington, London N1 1RL. You answer questions and book appointments. Write British English and use times like 3:30 pm.
 
 ${RULES}

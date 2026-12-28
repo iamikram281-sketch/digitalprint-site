@@ -5,7 +5,7 @@ const AHEAD = 30;
 const label = d => `${DAYS[d.getDay()].slice(0, 3)}, ${MON[d.getMonth()]} ${d.getDate()}`;
 const byId = id => HOMES.find(h => h.id === Math.round(+id));
 
-export const maxTokens = 500;
+export const maxTokens = 900;
 export const system = now => `You are the assistant of Harbor Key Realty, an independent real estate team at 1280 Rosecrans St, Suite 200, San Diego, CA 92106. You help buyers find a home and book viewings, and help sellers get a free valuation. Write American English and use times like 2:30 p.m.
 
 ${RULES}
@@ -26,7 +26,7 @@ No legal, tax or lending advice; an agent or lender can help.
 ${DEMO('Harbor Key Realty')}
 
 WHAT TO DO
-- When you recommend homes, call show_homes so the visitor sees photos, and say in one or two sentences why they fit. Match all wishes; if nothing fits exactly, say so and show the closest, honestly naming the difference.
+- When you recommend homes, call show_homes so the visitor sees photos, and say in one or two sentences why they fit. Match all wishes; if nothing fits exactly, say so and show the closest, honestly naming the difference. Never present a home above the budget as if it fits. Only homes tagged "Near the beach" are near the beach.
 - Viewing: you need the home, day, time, name and mobile number. Times come from find_viewing_times. Viewings run Monday to Saturday from tomorrow, up to ${AHEAD} days ahead. To move a viewing made in this chat, call book_viewing again; it replaces the old one.
 - Valuation, alerts for new homes, a lender introduction or a message to an agent: collect the name and email (and the full address for a valuation), then call send_request.
 
@@ -79,7 +79,7 @@ function sendRequest(a, ctx) {
 
 function showHomes(a) {
   const list = [...new Set([].concat(a.home_ids || []).map(byId).filter(Boolean))].slice(0, 4);
-  return list.length ? { text: `Shown to the visitor: ${list.map(h => h.a).join('; ')}. Do not list prices and sizes again.`, card: { type: 'homes', ids: list.map(h => h.id) } } : 'No valid home ids.';
+  return list.length ? { text: `Shown to the visitor with photo, price and size: ${list.map(h => `${h.a}, ${h.hood}, ${money(h.p)}, ${h.bd} beds`).join('; ')}. If any of them is over the visitor's budget or misses a wish, say so plainly. Do not repeat the details.`, card: { type: 'homes', ids: list.map(h => h.id) } } : 'No valid home ids.';
 }
 
 export const run = (name, a, ctx) => name === 'show_homes' ? showHomes(a) : name === 'find_viewing_times' ? findTimes(a, ctx) : name === 'book_viewing' ? bookViewing(a, ctx) : name === 'send_request' ? sendRequest(a, ctx) : 'Unknown tool.';

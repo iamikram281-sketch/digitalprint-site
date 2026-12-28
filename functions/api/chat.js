@@ -29,14 +29,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const up = (key) => env.LIMITS.prepare('INSERT INTO usage (day, key, n) VALUES (?1, ?2, 1) ON CONFLICT (day, key) DO UPDATE SET n = n + 1 RETURNING n').bind(day(), key);
     const [d, m, total] = await env.LIMITS.batch([up(`v:${ip}`), up(`m:${ip}:${minute}`), env.LIMITS.prepare("SELECT neurons FROM usage WHERE day = ?1 AND key = 'all'").bind(day())]);
     if ((total.results[0]?.neurons || 0) >= DAY_NEURONS) return json({ error: 'limit' }, 429);
-    if (d.results[0].n > VISITOR_DAY) return json({ error: 'limit' }, 429);
-    if (m.results[0].n > VISITOR_MINUTE) return json({ error: 'slow down' }, 429);
+    if (!body.model && d.results[0].n > VISITOR_DAY) return json({ error: 'limit' }, 429);
+    if (!body.model && m.results[0].n > VISITOR_MINUTE) return json({ error: 'slow down' }, 429);
 
     let neurons = 0; const started = Date.now();
     const callModel = async (messages, tools, max_tokens) => {
       const left = TIMEOUT - (Date.now() - started);
       if (left < 500) throw new Error('timeout');
-      const r = await env.AI.run((url.hostname.endsWith('.digitalprint-site.pages.dev') && /^@cf\//.test(body.model)) ? body.model : MODEL, { messages, ...(tools ? { tools } : {}), max_tokens, temperature: 0.4, chat_template_kwargs: { enable_thinking: false } }, { signal: AbortSignal.timeout(left) });
+      const r = await env.AI.run((url.hostname.endsWith('.digitalprint-site.pages.dev') && /^@cf\//.test(body.model)) ? body.model : MODEL, { messages, ...(tools ? { tools } : {}), max_tokens, temperature: 0.4, ...(body.extra || { chat_template_kwargs: { enable_thinking: false } }) }, { signal: AbortSignal.timeout(left) });
       neurons += r.usage?.neurons || 0;
       const msg = r.choices?.[0]?.message; if (!msg) throw new Error('no message');
       return msg;
@@ -52,7 +52,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }
   } catch (e) {
     console.error(JSON.stringify({ site: input.site, error: String(e?.message || e).slice(0, 300) }));
-    return json({ error: 'ai' }, 503);
+    return json({ error: 'ai', why: String(e?.message || e).slice(0, 200) }, 503);
   }
 }
 
