@@ -14,6 +14,7 @@ ${RULES}
 FACTS
 Homes for sale, the complete list (id: address, area, price, beds, baths, size, monthly estimate, features):
 ${HOMES.map(h => `${h.id}: ${h.a}, ${h.hood}, ${money(h.p)}, ${h.bd} bd, ${h.ba} ba, ${h.sf} sq ft, about ${money(monthly(h.p))}/mo, ${[h.note, ...h.tags.map(t => tagText[t])].join(', ')}`).join('\n')}
+With a pool: ${HOMES.filter(h => h.tags.includes('pool')).map(h => h.a).join(' and ')}. Near the beach: ${HOMES.filter(h => h.tags.includes('beach')).map(h => h.a).join(', ')}. No others.
 Monthly estimates assume 20% down, 30 years at 6.5%, with tax and insurance. They are examples, not offers.
 Open houses this Saturday: 3436 Utah St, 11 a.m. to 2 p.m.; 7610 Fay Ave, 1 to 4 p.m.
 Areas: ${HOODS.map(h => `${h.n}: ${h.d} Median ${h.med}, walk score ${h.walk}.`).join(' ')}

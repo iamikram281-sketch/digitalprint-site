@@ -84,7 +84,8 @@ export async function converse({ site, now, messages, done, notes = [], callMode
       continue;
     }
     brain.extras?.(text, cards);
-    return { reply: text, chips, cards, done: made, notes: found };
+    // the real "Confirm and send" link is on the card
+    return { reply: text, chips: cards.some(c => c.type === 'lead') ? chips.filter(c => !/confirm|send/i.test(c)) : chips, cards, done: made, notes: found };
   }
   throw new Error('no answer');
 }
