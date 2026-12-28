@@ -31,6 +31,16 @@ export function calendar(now, closed) {
   return `Right now it is ${WD[now.getDay()]} ${iso(now)}, ${hm(now.getHours() * 60 + now.getMinutes())}.\nCalendar: ${out.join('; ')}.`;
 }
 
+// "friday" or "tonight" in the visitor's message, worked out for the model.
+export function dayHints(text, now, closed) {
+  const t = text.toLowerCase(), out = [];
+  const add = (word, d) => out.push(`"${word}" is ${WD[d.getDay()]} ${iso(d)}${closed(d) ? ', and we are CLOSED that day: say so first and offer the nearest open day' : ''}`);
+  if (/\b(today|tonight)\b/.test(t)) add('today', now);
+  if (/\btomorrow\b/.test(t)) add('tomorrow', addDays(now, 1));
+  WD.forEach((w, i) => { if (new RegExp(`\\b${w.toLowerCase()}\\b`).test(t)) add(w, addDays(now, (i - now.getDay() + 7) % 7)); });
+  return out.length ? `\nIn the visitor's last message ${out.join('; ')}.` : '';
+}
+
 // Bookings are only accepted with details the visitor really typed: models sometimes make them up.
 export function checkName(name, ctx) {
   const n = String(name || '').replace(/[<>\n]/g, ' ').trim().slice(0, 40);

@@ -3,15 +3,18 @@ import * as salon from './salon.js';
 import * as restaurant from './restaurant.js';
 import * as realestate from './realestate.js';
 import * as agency from './agency.js';
+import { dayHints } from './util.js';
 
 export const SITES = { salon, restaurant, realestate, agency };
 const STEPS = 5;
 
 export function parseReply(raw) {
-  let text = String(raw || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim(), chips = [];
+  let text = String(raw || '').replace(/[\u00a0\u202f\u2009]/g, ' ').replace(/\u2011/g, '-').replace(/ ?\u2014 ?/g, ', ').replace(/<think>[\s\S]*?<\/think>/g, '').trim(), chips = [];
   const m = /\[\[([^\[\]]*)\]\]/.exec(text);
   if (m) chips = m[1].split('|').map(s => s.trim()).filter(s => s && s.length <= 60).slice(0, 5);
   text = text.replace(/\[\[[\s\S]*?(\]\]|$)/g, '').replace(/\*\*|__|^#+\s*/gm, '').replace(/^\s*[-*]\s+/gm, '• ').replace(/\n{3,}/g, '\n\n').trim();
+  // no buttons under a question that has to be typed
+  if (/\b(name|mobile|phone|number|email)\b[^.!?]*\?\s*$/i.test(text)) chips = [];
   return { text: text.slice(0, 1500), chips };
 }
 const args = v => { if (v && typeof v === 'object') return v; try { return JSON.parse(v) || {}; } catch { return {}; } };
@@ -31,7 +34,8 @@ export async function converse({ site, now, messages, done, notes = [], callMode
   const brain = SITES[site];
   const ctx = { now, userText: messages.filter(m => m.role === 'user').map(m => m.content).join('\n') };
   const sys = brain.system(now) + (done.length ? `\nAlready made in this chat:\n${done.join('\n')}` : '')
-    + (notes.length ? `\nYour earlier look-ups in this chat (look up again if the wishes changed):\n${notes.join('\n')}` : '');
+    + (notes.length ? `\nYour earlier look-ups in this chat (look up again if the wishes changed):\n${notes.join('\n')}` : '')
+    + (brain.closed ? dayHints(messages.at(-1).content, now, brain.closed) : '');
   const log = [{ role: 'system', content: sys }, ...messages];
   const cards = [], made = [], found = []; let nudged = false;
   // times the assistant may mention: from the facts, from the visitor and from look-ups

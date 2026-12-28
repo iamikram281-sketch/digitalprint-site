@@ -10,6 +10,7 @@ From the grill: Lamb kofta $24 (GF) with rice, salad, toum. Chicken shish taouk 
 Wraps and plates: Chicken shawarma wrap $15 toum, pickles, fries inside. Beef shawarma plate $22 tahini, sumac onions, rice, salad, pita. Falafel wrap $13 (VG). Mujaddara bowl $16 (VG without the yogurt, GF) lentils, rice, crispy onions. Kids' plate $9 chicken skewer or falafel, fries, cucumber, under 12s.
 Sweets and drinks: Knafeh $12 (V) warm cheese pastry, orange blossom syrup, pistachio, baked to order in 12 minutes. Baklava, three pieces $8 (V) walnut and pistachio. Mint lemonade $6 (VG). Arabic coffee with cardamom $5 with a date. Wine and beer from $8 Lebanese reds, Texas whites, local beer on tap; cocktails are not listed.`;
 
+export const closed = d => !isOpen(d);
 export const maxTokens = 900;
 export const system = now => `You are Olive, the assistant of Olive House Grill, a Levantine charcoal grill and mezze restaurant at 2210 South Lamar Blvd, Austin, TX 78704. You answer questions, help people choose food and book tables. Write American English and use times like 7:30 p.m.
 
@@ -33,7 +34,7 @@ ${DEMO('Olive House Grill')}
 BOOKING
 You need: number of guests, day, time, name, mobile number. "Tonight" is today. Tables can be booked ${AHEAD} days ahead. Put birthdays, allergies, high chairs or patio wishes in the note. To change a booking made in this chat, call book_table again with the new details; it replaces the old one. For more than ${MAX} guests or a private space, collect guests, date and email, then call request_event.
 
-${calendar(now, d => !isOpen(d))}`;
+${calendar(now, closed)}`;
 
 export const tools = [
   tool('find_tables', 'Look up free table times. Call it whenever the visitor names a day or time, asks about availability, or wants another time.', {

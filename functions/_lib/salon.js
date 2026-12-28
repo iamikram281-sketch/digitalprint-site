@@ -11,6 +11,7 @@ export function firstColourDay(now) {
   for (let i = 0; ; i++) { const d = addDays(now, i); if (isOpen(d) && (i > 0 || h < HOURS[d.getDay()][1] - 15)) return addDays(d, 2); }
 }
 
+export const closed = d => !isOpen(d);
 export const maxTokens = 900;
 export const system = now => `You are the assistant of Velvet & Co., a colour-led hair salon at 214 Upper Street, Islington, London N1 1RL. You answer questions and book appointments. Write British English and use times like 3:30 pm.
 
@@ -38,7 +39,7 @@ ${DEMO('Velvet & Co.')}
 BOOKING
 You need: service, stylist (or "any"), day, time, first name, mobile number. For colour, also ask once whether they have had colour here in the last 6 months, and if not, mention the patch test. The diary is open ${AHEAD} days ahead. To move an appointment made in this chat, look up times and call book again with the new time; it replaces the old one.
 
-${calendar(now, d => !isOpen(d))}`;
+${calendar(now, closed)}`;
 
 export const tools = [
   tool('find_times', 'Look up free appointment times in the salon diary. Call it whenever the visitor asks about availability, wants another time, or names a day or time.', {
@@ -76,7 +77,7 @@ function findTimes(a, ctx) {
   };
   const price = who.map(st => `${first(st)} ${svc.p == null ? 'quoted at consultation' : svc.p === 0 ? 'free' : 'from £' + priceFor(svc, st.id === 'nails' ? null : st)}`).join(', ');
   const hits = look(from, to, lo, hi, 6);
-  if (hits.length) return `Free start times for ${svc.n} (${fmtDur(svc.min)}; ${price}):\n${hits.join('\n')}`;
+  if (hits.length) return `Free start times for ${svc.n} (${fmtDur(svc.min)}; ${price}):\n${hits.join('\n')}${a.date && iso(from) === iso(to) && who.some(s => s.off.includes(from.getDay())) ? `\nNot working that day: ${who.filter(s => s.off.includes(from.getDay())).map(first).join(', ')}.` : ''}`;
   const why = iso(from) !== iso(to) ? 'Nothing free in that range.' : !isOpen(from) ? `The salon is closed on ${label(from)}.` : who.every(s => s.off.includes(from.getDay())) ? `${who.map(first).join(' and ')} is off on ${DAYS[from.getDay()]}s.` : `Nothing free on ${label(from)} at that time.`;
   const near = [...(a.date && (lo || hi < 1440) ? look(from, to, 0, 1440, 3) : []), ...look(addDays(from, 1), addDays(from, 10), lo, hi, 4)];
   const others = who.length === 1 && svc.g !== 'nails' ? STYLISTS.filter(s => s !== who[0] && s.id !== a.not_stylist).map(s => [s, diary.slots(from, s, svc).filter(m => m >= lo && m <= hi)]).filter(x => x[1].length).map(([s, t]) => `${first(s)}, ${label(from)} (${iso(from)}): ${t.map(hm).join(', ')}`) : [];
