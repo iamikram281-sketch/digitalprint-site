@@ -1,9 +1,15 @@
-import { SERVICES, STYLISTS, NAILTECH, DAYS, MON, fmtT, fmtDur, isOpen, svcById, stById, priceFor, makeDiary } from '../../demos/salon/data.js';
+import { SERVICES, STYLISTS, NAILTECH, DAYS, MON, HOURS, fmtT, fmtDur, isOpen, svcById, stById, priceFor, makeDiary } from '../../demos/salon/data.js';
 import { RULES, DEMO, DATE, TIME, tool, str, iso, addDays, daysBetween, parseDate, parseTime, hm, calendar, checkName, checkPhone, ref } from './util.js';
 
 const AHEAD = 60;
 const first = st => st.n.split(' ')[0];
 const label = d => `${DAYS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MON[d.getMonth()]}`;
+
+// First day a new colour client can come: 48 hours after the first chance to drop in for a patch test.
+export function firstColourDay(now) {
+  const h = now.getHours() * 60 + now.getMinutes();
+  for (let i = 0; ; i++) { const d = addDays(now, i); if (isOpen(d) && (i > 0 || h < HOURS[d.getDay()][1] - 15)) return addDays(d, 2); }
+}
 
 export const maxTokens = 900;
 export const system = now => `You are the assistant of Velvet & Co., a colour-led hair salon at 214 Upper Street, Islington, London N1 1RL. You answer questions and book appointments. Write British English and use times like 3:30 pm.
@@ -19,7 +25,7 @@ ${STYLISTS.map(s => `${s.n} (${s.lvl}): ${s.spec}. ${s.bio} Day off besides Mond
 Amara does nails and brows. Day off besides Monday: Wednesday.
 Who suits what: colour, balayage and going blonde is Maya; a big change or a sharp bob is Hannah; curls, coils and waves is Sophie. Any stylist can do any hair service.
 Hours: Monday closed; Tuesday and Wednesday 10 am to 7 pm; Thursday and Friday 10 am to 8 pm; Saturday 9 am to 6 pm; Sunday 11 am to 5 pm. Closed 25 and 26 December and 1 January.
-Patch test: needed at least 48 hours before any colour for anyone new to colour here or who has not had colour here for 6 months. Free, 5 minutes, no appointment. So a new colour client cannot have colour today or tomorrow; a free consultation or a cut is possible sooner.
+Patch test: needed at least 48 hours before any colour for anyone new to colour here or who has not had colour here for 6 months. Free, 5 minutes, no appointment. Counting from now, a new colour client can have colour from ${label(firstColourDay(now))} (${iso(firstColourDay(now))}) on, not earlier; a free consultation or a cut is possible sooner.
 Offer: new clients get 20% off their first colour, Tuesday to Thursday.
 Consultations are free, 10 minutes, in the salon or by video call, and end with a firm price.
 Moving or cancelling is free up to 24 hours before; later than that costs 50% of the service.
@@ -85,7 +91,7 @@ function book(a, ctx) {
   const st = ok && team(svc, a).find(s => makeDiary(ctx.now).slots(d, s, svc).includes(m));
   if (!st) return `Not booked: ${hm(m)} on ${label(d)} is not free. ${findTimes({ ...a, after: undefined, before: undefined }, ctx)}`;
   if (name.error || phone.error) return `Not booked. ${[name.error, phone.error].filter(Boolean).join(' ')}`;
-  if (svc.colour && a.needs_patch_test && daysBetween(ctx.now, d) < 2) return 'Not booked: a new colour client needs a patch test at least 48 hours before. Offer a day from two days ahead.';
+  if (svc.colour && a.needs_patch_test && daysBetween(firstColourDay(ctx.now), d) < 0) return `Not booked: a new colour client needs a patch test at least 48 hours before, so the first possible day is ${label(firstColourDay(ctx.now))}. Offer times from that day on.`;
   const pr = priceFor(svc, st.id === 'nails' ? null : st), code = ref('VC'), n = phone.value;
   const nice = n.length === 11 ? n.slice(0, 5) + ' ' + n.slice(5) : n.startsWith('44') ? '+' + n : n;
   const day = `${DAYS[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;

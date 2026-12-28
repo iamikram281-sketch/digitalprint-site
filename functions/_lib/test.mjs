@@ -65,6 +65,10 @@ await assert.rejects(converse({ site: 'salon', now, messages: [{ role: 'user', c
 ok(read({ site: 'constructor', messages: [{ role: 'user', text: 'x' }] }) === null && read({ site: 'salon', messages: [{ role: 'system', text: 'x' }] }) === null);
 ok(read({ site: 'salon', messages: [{ role: 'user', text: 'x'.repeat(9999) }] }).messages[0].content.length === 500);
 ok(Math.abs(clock('1999-01-01T10:00') - Date.now()) < 5000);
+[seen, callModel] = play([{ content: 'Sophie is free at 3:45 pm' }, { content: 'Which day suits you?' }]);
+out = await converse({ site: 'salon', now, messages: [{ role: 'user', content: 'cut thursday' }], done: [], callModel });
+ok(out.reply === 'Which day suits you?', 'invented time is caught');
+ok(!/HOURS/.test(SITES.salon.system(now)) && /from Thu 31 Dec/.test(SITES.salon.system(now)));
 ok(!looksLikeName('doesnt work i need another time') && looksLikeName('Anne-Marie O’Neil') && looksLikeName('Sara'));
 for (const s of Object.keys(SITES)) console.log(s, 'prompt', SITES[s].system(now).length, 'characters');
 console.log(`${n} checks passed`);

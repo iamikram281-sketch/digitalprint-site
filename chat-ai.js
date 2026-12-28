@@ -2,6 +2,7 @@
 // ask() returns null when the AI cannot answer; the page then uses its built-in answers.
 export function createAI(site) {
   const history = [], done = [];
+  let notes = [];
   let offUntil = 0;
   const pad = n => String(n).padStart(2, '0');
   const now = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -10,11 +11,12 @@ export function createAI(site) {
     async ask() {
       if (Date.now() < offUntil) return null;
       try {
-        const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ site, now: now(), messages: history.slice(-24), done }), signal: AbortSignal.timeout(24000) });
+        const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ site, now: now(), messages: history.slice(-24), done, notes }), signal: AbortSignal.timeout(24000) });
         if (!r.ok) { const e = await r.json().catch(() => ({})); offUntil = Date.now() + (e.error === 'limit' ? 36e5 : 6e4); return null; }
         const a = await r.json();
         if (!a.reply) return null;
         done.push(...(a.done || []));
+        notes = notes.concat(a.notes || []).slice(-2);
         return a;
       } catch { offUntil = Date.now() + 6e4; return null; }
     },

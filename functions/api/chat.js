@@ -32,17 +32,17 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (!body.model && d.results[0].n > VISITOR_DAY) return json({ error: 'limit' }, 429);
     if (!body.model && m.results[0].n > VISITOR_MINUTE) return json({ error: 'slow down' }, 429);
 
-    let neurons = 0; const started = Date.now();
+    let neurons = 0; const use = []; const started = Date.now();
     const callModel = async (messages, tools, max_tokens) => {
       const left = TIMEOUT - (Date.now() - started);
       if (left < 500) throw new Error('timeout');
-      const r = await env.AI.run((url.hostname.endsWith('.digitalprint-site.pages.dev') && /^@cf\//.test(body.model)) ? body.model : MODEL, { messages, ...(tools ? { tools } : {}), max_tokens, temperature: 0.4, ...(body.extra || { chat_template_kwargs: { enable_thinking: false } }) }, { signal: AbortSignal.timeout(left) });
-      neurons += r.usage?.neurons || 0;
+      const r = await env.AI.run((url.hostname.endsWith('.digitalprint-site.pages.dev') && /^@cf\//.test(body.model)) ? body.model : MODEL, { messages, ...(tools ? { tools } : {}), max_tokens, temperature: 0.4, ...(body.extra || { chat_template_kwargs: { enable_thinking: false } }) }, { signal: AbortSignal.timeout(left), extraHeaders: { 'x-session-affinity': `digitalprint-${input.site}` } });
+      neurons += r.usage?.neurons || 0; use.push([r.usage?.prompt_tokens, r.usage?.prompt_tokens_details?.cached_tokens, r.usage?.completion_tokens].join('/'));
       const msg = r.choices?.[0]?.message; if (!msg) throw new Error('no message');
       return msg;
     };
     try {
-      const out = await converse({ ...input, callModel }); return json({ ...out, neurons, ms: Date.now() - started });
+      const out = await converse({ ...input, callModel }); return json({ ...out, use, neurons, ms: Date.now() - started });
     } finally {
       waitUntil(env.LIMITS.batch([
         env.LIMITS.prepare("INSERT INTO usage (day, key, n, neurons) VALUES (?1, 'all', 1, ?2) ON CONFLICT (day, key) DO UPDATE SET n = n + 1, neurons = neurons + ?2").bind(day(), neurons),
@@ -64,8 +64,9 @@ export function read(b) {
     .map(m => ({ role: m.role, content: m.text.trim().slice(0, m.role === 'user' ? 500 : 900) }));
   while (messages.length && messages[0].role !== 'user') messages.shift();
   if (messages.at(-1)?.role !== 'user') return null;
-  const done = (Array.isArray(b.done) ? b.done : []).filter(x => typeof x === 'string').slice(-4).map(x => x.replace(/\s+/g, ' ').slice(0, 200));
-  return { site: b.site, now: clock(b.now), messages, done };
+  const list = (v, n, size) => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string').slice(-n).map(x => x.slice(0, size));
+  const done = list(b.done, 4, 200), notes = list(b.notes, 2, 600);
+  return { site: b.site, now: clock(b.now), messages, done, notes };
 }
 // The visitor's own wall clock, if it is plausible (time zones differ by at most 14 hours).
 export function clock(s) {

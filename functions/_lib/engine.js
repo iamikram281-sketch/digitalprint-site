@@ -17,12 +17,25 @@ export function parseReply(raw) {
 const args = v => { if (v && typeof v === 'object') return v; try { return JSON.parse(v) || {}; } catch { return {}; } };
 const CLAIM = /\b(you('|’)?re (all )?(booked|set)|(is|are|all) booked( in)?\b|booking is confirmed|i('|’)?ve booked)/i;
 
-export async function converse({ site, now, messages, done, callModel }) {
+// Clock times in a text, as minutes after midnight on a 12-hour dial ("3:30 pm" and "15:30" are the same).
+export function timesIn(text) {
+  const out = new Set();
+  for (const m of String(text).matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b|\b(\d{1,2}):(\d{2})\b/gi)) {
+    const h = +(m[1] ?? m[4]), mm = +(m[2] ?? m[5] ?? 0);
+    if (h < 24 && mm < 60) out.add((h % 12) * 60 + mm);
+  }
+  return out;
+}
+
+export async function converse({ site, now, messages, done, notes = [], callModel }) {
   const brain = SITES[site];
   const ctx = { now, userText: messages.filter(m => m.role === 'user').map(m => m.content).join('\n') };
-  const sys = brain.system(now) + (done.length ? `\nAlready made in this chat:\n${done.join('\n')}` : '');
+  const sys = brain.system(now) + (done.length ? `\nAlready made in this chat:\n${done.join('\n')}` : '')
+    + (notes.length ? `\nYour earlier look-ups in this chat (look up again if the wishes changed):\n${notes.join('\n')}` : '');
   const log = [{ role: 'system', content: sys }, ...messages];
-  const cards = [], made = []; let nudged = false;
+  const cards = [], made = [], found = []; let nudged = false;
+  // times the assistant may mention: from the facts, from the visitor and from look-ups
+  const known = timesIn([sys, ...messages.filter(m => m.role === 'user').map(m => m.content)].join('\n'));
   for (let step = 0; step < STEPS; step++) {
     // on the last step the model gets no tools, so it has to answer
     const msg = await callModel(log, step < STEPS - 1 ? brain.tools : undefined, brain.maxTokens);
@@ -37,19 +50,29 @@ export async function converse({ site, now, messages, done, callModel }) {
           const same = cards.findIndex(x => x.type === r.card.type); if (same >= 0) cards.splice(same, 1);
           cards.push(r.card); if (r.done) made.push(r.done); r = r.text;
         }
+        else if (/^find_/.test(c.function.name)) found.push(r.slice(0, 600));
+        timesIn(r).forEach(t => known.add(t));
         log.push({ role: 'tool', tool_call_id: c.id, content: r });
       }
       continue;
     }
     const { text, chips } = parseReply(msg.content);
-    if (!text) { if (cards.length) return { reply: 'Here you go.', chips, cards, done: made }; throw new Error('empty answer'); }
+    if (!text) { if (cards.length) return { reply: 'Here you go.', chips, cards, done: made, notes: found }; throw new Error('empty answer'); }
     // the model says it booked something, but no booking was made: make it do the real thing
     if (!nudged && !made.length && !done.length && site !== 'agency' && CLAIM.test(text)) {
       nudged = true;
       log.push({ role: 'assistant', content: text }, { role: 'user', content: '(System check: nothing has been booked yet. If you have every detail, call the booking tool now. Otherwise ask for what is missing. Do not mention this check.)' });
       continue;
     }
-    return { reply: text, chips, cards, done: made };
+    // the model offers a time it did not look up: make it look
+    const loose = site === 'agency' ? [] : [...timesIn(text + ' ' + chips.join(' '))].filter(t => !known.has(t));
+    if (loose.length && !made.length) {
+      if (nudged) throw new Error('unchecked times');
+      nudged = true;
+      log.push({ role: 'assistant', content: text }, { role: 'user', content: '(System check: you mentioned times you have not looked up. Call the look-up tool now, then answer the visitor again using only times it returns. Do not mention this check.)' });
+      continue;
+    }
+    return { reply: text, chips, cards, done: made, notes: found };
   }
   throw new Error('no answer');
 }
