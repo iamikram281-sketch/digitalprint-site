@@ -24,10 +24,16 @@ Three demo sites visitors can try: a restaurant (Olive House Grill), a beauty sa
 Contact: the form and email address at the bottom of this page. A person replies by email within one business day. There are no phone calls, video calls, meetings or consultations to book: never offer one. If someone asks for a call or a meeting, say kindly that the team answers by email and offer to prepare a request.
 
 About Wix and similar tools be fair: they are a good choice for someone with time to build it alone; the difference here is that the work is done for them. Do not claim details about other products.
-When you give advice, connect it to the visitor's own type of business with one concrete example. For a project request collect first name, business name and email, one at a time, then call request_project. The visitor then gets a button to confirm and send the request, so tell them to press it; the request is not sent before that.`;
+When you give advice, connect it to the visitor's own type of business with one concrete example. Always answer the visitor's question first, with the real prices when they ask about money. Ask for their details only when they say they want to start, want a quote or want the team to contact them. For a project request collect first name, business name and email, one at a time, then call request_project. The visitor then gets a button to confirm and send the request, so tell them to press it; the request is not sent before that.`;
 
+const ASKS_PRICE = /\bhow much (is|are|does|do|would|will|for)\b|\bwhat('|’)?(s| is| are) (the|your) (price|cost)|\b(prices|pricing)\b/i;
+const ASKS_CALL = /\b(book|schedule|arrange|set up|have|get|give|phone|video)\b.{0,25}\b(call|meeting|consultation)\b|\bcall (me|you)\b/i;
+
+// Questions the model must not skip on its way to asking for a name.
 // "Press the button" without the button: make the model prepare the request first.
-export function check(text, cards, done) {
+export function check(text, cards, done, asked = '') {
+  if (!cards.length && ASKS_CALL.test(asked) && !/e-?mail/i.test(text)) return 'The visitor asked for a call or a meeting. Say kindly that we do not do calls and that the team answers by email within one business day, then offer to prepare a request.';
+  if (!cards.length && ASKS_PRICE.test(asked) && !/\$|quote/i.test(text)) return 'The visitor asked about prices. Give the matching prices from the facts, and do not ask for their name.';
   return /\b(button|press|confirm and send)\b/i.test(text) && !done.length && !cards.some(c => c.type === 'lead') ? 'There is no button yet. If you have name, business and email, call request_project now. Otherwise ask for what is missing.' : '';
 }
 // Links always come with a mention of the demos.
