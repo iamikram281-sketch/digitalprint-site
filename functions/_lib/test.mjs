@@ -19,7 +19,7 @@ const page = f => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const dishes = [...page('demos/restaurant/index.html').matchAll(/<li class="dish"><h3>([^<]+)[\s\S]*?<span class="price">[^$]*(\$\d+)/g)].map(m => [m[1].trim(), m[2]]);
 ok(dishes.length >= 18, `menu dishes found: ${dishes.length}`);
 for (const [d, p] of dishes) { const i = MENU.toLowerCase().indexOf(d.replace('&amp;', 'and').toLowerCase()); ok(i >= 0 && MENU.slice(i, i + d.length + 14).includes(p), `${d} ${p}`); }
-for (const p of ['490', '890', '450', '49']) ok(PRICES.includes('$' + p) && page('index.html').includes(p));
+for (const p of ['430', '790', '390', '45']) ok(PRICES.includes('$' + p) && page('index.html').includes(p));
 
 // salon
 ok(/closed on Mon/.test(T('salon', 'find_times', { service: 'roots', date: '2026-12-28' }).text));
@@ -48,7 +48,7 @@ const vt = /\((\d{4}-\d\d-\d\d)\): (\d\d:\d\d)/.exec(v);
 ok(T('realestate', 'book_viewing', { home_id: 3, date: vt[1], time: vt[2], name: 'Ann', phone: '6195550100' }, 'Ann 619-555-0100').card);
 ok(/Not sent/.test(T('realestate', 'send_request', { type: 'valuation', email: 'x@y.com', details: 'my house' }, 'x@y.com').text));
 // agency
-ok(T('agency', 'request_consultation', { name: 'Al', business: "Al's", email: 'al@x.com' }, 'Al, al@x.com').card);
+ok(T('agency', 'request_project', { name: 'Al', business: "Al's", email: 'al@x.com' }, 'Al, al@x.com').card);
 
 // answers
 assert.deepEqual(parseReply('**Hi**\n- a\n[[One|Two]]'), { text: 'Hi\n• a', chips: ['One', 'Two'] }); n++;
@@ -63,7 +63,7 @@ out = await converse({ site: 'salon', now, messages: [{ role: 'user', content: '
 ok(out.reply === 'What is your name?');
 [seen, callModel] = play(Array(9).fill({ tool_calls: [{ function: { name: 'nope', arguments: 'x' } }] }));
 await assert.rejects(converse({ site: 'salon', now, messages: [{ role: 'user', content: 'x' }], done: [], callModel })); n++;
-[seen, callModel] = play([{ content: 'Press the button to confirm.' }, { tool_calls: [{ function: { name: 'request_consultation', arguments: '{"name":"Karim","business":"Karim Cuts","email":"k@k.com"}' } }] }, { content: 'Press the button to send it.' }]);
+[seen, callModel] = play([{ content: 'Press the button to confirm.' }, { tool_calls: [{ function: { name: 'request_project', arguments: '{"name":"Karim","business":"Karim Cuts","email":"k@k.com"}' } }] }, { content: 'Press the button to send it.' }]);
 out = await converse({ site: 'agency', now, messages: [{ role: 'user', content: 'karim, Karim Cuts, k@k.com' }], done: [], callModel });
 ok(out.cards[0].type === 'lead', 'the button is really there');
 // input
