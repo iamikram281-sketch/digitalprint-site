@@ -18,7 +18,6 @@ export const HOODS=[
 ];
 export const money=n=>'$'+n.toLocaleString('en-US');
 export const short=n=>n>=1e6?'$'+(Math.round(n/1e4)/100).toString().replace(/\.?0+$/,'')+'M':'$'+Math.round(n/1e3)+'K';
-export const monthly=p=>{const L=p*.8,r=.065/12,n=360;return Math.round((L*r/(1-Math.pow(1+r,-n))+p*.011/12+180)/10)*10;};
 export const baths=b=>b%1?Math.floor(b)+'½':b;
 export const tagText={new:'Just listed',open:'Open house Saturday',pool:'Pool',beach:'Near the beach',view:'Views'};
 export const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];

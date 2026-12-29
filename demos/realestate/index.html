@@ -14,7 +14,7 @@
 /*
   Harbor Key Realty. Demo real estate site by DigitalPrint Agency.
   Concept: "What does your budget buy?" The first question every buyer asks is the hero itself:
-  drag the price and the page answers with a real home, its monthly cost and how many homes match.
+  drag the price and the page answers with a real home, its size and how many homes match.
   Palette: kelp, tide, sea glass, salt white, signal yellow. Type: Bricolage Grotesque (display, condensed for numbers) + Public Sans.
 */
 :root{
@@ -313,7 +313,6 @@ footer .bottom a{color:var(--sig)}
         <div class="addr" id="pAddr"></div>
         <div class="facts num" id="pFacts"></div>
         <div class="row">
-          <span class="mo">About <b class="num" id="pMo"></b> a month<br><small>20% down, 30-year loan at 6.5%, with tax and insurance</small></span>
           <button class="btn sig" type="button" id="pBook">Book a viewing</button>
         </div>
       </div>
@@ -377,7 +376,7 @@ footer .bottom a{color:var(--sig)}
     </div>
     <div class="ag">
       <article class="agent"><img src="img/a1.jpg" alt="Portrait of Elena Ruiz" loading="lazy"><div class="in"><h3>Elena Ruiz</h3><div class="role">Founder, coastal homes</div><p>Sold 400+ homes in Point Loma and Coronado since 2011. Speaks English and Spanish.</p><button class="link" type="button" data-ask="I'd like to talk to Elena">Message Elena</button></div></article>
-      <article class="agent"><img src="img/a2.jpg" alt="Portrait of Marcus Dela Cruz" loading="lazy"><div class="in"><h3>Marcus Dela Cruz</h3><div class="role">First-time buyers</div><p>Walks first-time buyers through loans, offers and inspections, one step at a time.</p><button class="link" type="button" data-ask="I'm a first-time buyer">Message Marcus</button></div></article>
+      <article class="agent"><img src="img/a2.jpg" alt="Portrait of Marcus Dela Cruz" loading="lazy"><div class="in"><h3>Marcus Dela Cruz</h3><div class="role">First-time buyers</div><p>Walks first-time buyers through viewings, offers and inspections, one step at a time.</p><button class="link" type="button" data-ask="I'm a first-time buyer">Message Marcus</button></div></article>
       <article class="agent"><img src="img/a3.jpg" alt="Portrait of Daniel Hart" loading="lazy"><div class="in"><h3>Daniel Hart</h3><div class="role">Sellers and pricing</div><p>Former appraiser. Prices homes to sell fast without leaving money on the table.</p><button class="link" type="button" data-ask="What's my home worth?">Message Daniel</button></div></article>
     </div>
   </div>
@@ -415,7 +414,7 @@ footer .bottom a{color:var(--sig)}
   <div class="wrap">
     <div class="top">
       <div><a class="logo" href="#top"><svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#163f3d"/><circle cx="24" cy="32" r="10" fill="none" stroke="#ffcf4a" stroke-width="5"/><path d="M34 32h20M46 32v8M52 32v6" stroke="#ffcf4a" stroke-width="5" stroke-linecap="round"/></svg><span><b>Harbor Key</b></span></a><p style="margin-top:16px;max-width:30ch">Independent real estate team in Point Loma, San Diego.</p></div>
-      <div><h4>Buy</h4><ul><li><a href="#homes">Homes for sale</a></li><li><a href="#areas">Neighborhoods</a></li><li><a href="#" data-ask="How much do I need for a down payment?">Buyer guide</a></li></ul></div>
+      <div><h4>Buy</h4><ul><li><a href="#homes">Homes for sale</a></li><li><a href="#areas">Neighborhoods</a></li><li><a href="#" data-ask="I'm a first-time buyer">Buyer guide</a></li></ul></div>
       <div><h4>Sell</h4><ul><li><a href="#sell">Home valuation</a></li><li><a href="#" data-ask="What are your fees?">Fees</a></li><li><a href="#agents">Agents</a></li></ul></div>
       <div><h4>Contact</h4><ul><li>1280 Rosecrans St</li><li>San Diego, CA 92106</li><li><a href="tel:+16195550172">(619) 555-0172</a></li></ul></div>
     </div>
@@ -440,7 +439,7 @@ footer .bottom a{color:var(--sig)}
 </section>
 
 <script type="module">
-import {HOMES,HOODS,money,short,monthly,baths,tagText,DAYS,MON,fmtT,vslots,agentFor,makeViewings} from './data.js';
+import {HOMES,HOODS,money,short,baths,tagText,DAYS,MON,fmtT,vslots,agentFor,makeViewings} from './data.js';
 import {createAI, ticket, looksLikeName} from '/chat-ai.js';
 (() => {
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -461,7 +460,7 @@ import {createAI, ticket, looksLikeName} from '/chat-ai.js';
     if(current===h.id) return; current=h.id;
     pImg.classList.add('out');
     setTimeout(()=>{ pImg.src=h.img; pImg.alt=h.alt; pImg.onload=()=>pImg.classList.remove('out'); if(pImg.complete) pImg.classList.remove('out'); }, reduce?0:220);
-    $('#pPrice').textContent=money(h.p); $('#pAddr').textContent=`${h.a}, ${h.hood}`; $('#pFacts').innerHTML=factsHTML(h); $('#pMo').textContent=money(monthly(h.p));
+    $('#pPrice').textContent=money(h.p); $('#pAddr').textContent=`${h.a}, ${h.hood}`; $('#pFacts').innerHTML=factsHTML(h);
     const b=$('#pBadge'); const t=h.tags[0]; b.hidden=!t; if(t) b.textContent=tagText[t];
   }
   r.addEventListener('input',update); update();
@@ -536,7 +535,7 @@ import {createAI, ticket, looksLikeName} from '/chat-ai.js';
     const t=document.createElement('div'); t.className='ticket';
     t.innerHTML=`<div class="t1">Viewing booked<small>${ref}</small></div><dl><dt>Home</dt><dd>${esc(f.home.a)}, ${esc(f.home.hood)}</dd><dt>When</dt><dd>${DAYS[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()} at ${fmtT(f.time)}</dd><dt>Agent</dt><dd>${agent}</dd><dt>Name</dt><dd>${esc(f.name)}</dd></dl><div class="t2">${agent.split(' ')[0]} will text ${esc(f.phone)} to confirm and meet you at the front door.</div>`;
     flow=null;
-    bot('You\'re all set. Here are the details:',{node:t}).then(()=>bot('Are you pre-approved for a mortgage yet? It makes your offer much stronger here.',{chips:[{l:'Yes, I am',v:'preyes'},{l:'Not yet',v:'preno'}]}));
+    bot('You\'re all set. Here are the details:',{node:t}).then(()=>bot('Can I help with anything else?',{chips:['Find me another home','No, that\'s all']}));
   }
 
   /* buyer search: area, budget, beds from free text */
@@ -551,8 +550,8 @@ import {createAI, ticket, looksLikeName} from '/chat-ai.js';
   }
 
   const KB=[
-    {k:/pre.?approv|mortgage|loan|lender|rate|interest/i,a:'We work with three local lenders who can pre-approve you in 24 to 48 hours. Rates change daily, so we won\'t guess one here, but a lender call takes 15 minutes. Want an introduction?',c:[{l:'Yes, introduce me',v:'lender'},'Find me a home']},
-    {k:/down ?payment|how much do i need|closing cost|first.?time|first home/i,a:'Most San Diego buyers put down 10 to 20%, but some loans allow 3 to 3.5%, and California has first-time buyer programs. Plan about 2 to 3% of the price for closing costs. Marcus specialises in first-time buyers and can walk you through it.',c:[{l:'Talk to Marcus',v:'agent:Marcus'},'Find me a home']},
+    {k:/pre.?approv|mortgage|loan|lender|rate|interest/i,a:'We do not offer or arrange loans. We help you find a home, see it and make an offer. What price do you have in mind?',c:['Find me a home',{l:'Talk to Marcus',v:'agent:Marcus'}]},
+    {k:/down ?payment|how much do i need|closing cost|first.?time|first home/i,a:'Plan about 2 to 3% of the price for closing costs, on top of the price itself. Marcus specialises in first-time buyers and can walk you through it.',c:[{l:'Talk to Marcus',v:'agent:Marcus'},'Find me a home']},
     {k:/fee|commission|cost to sell|charge/i,a:'Our listing fee is agreed with you up front and covers photos, video, staging advice and marketing. Buyer-agent pay is now agreed in writing before tours, as required since 2024. Daniel can give you exact numbers for your home.',c:[{l:'Talk to Daniel',v:'agent:Daniel'},'What\'s my home worth?']},
     {k:/open house/i,a:'This weekend:\n• 3436 Utah St, North Park: Saturday 11 a.m. to 2 p.m.\n• 7610 Fay Ave, La Jolla: Saturday 1 to 4 p.m.\nNo need to book, but a private viewing is quieter.',c:['Book a viewing']},
     {k:/rent|lease|tenant|landlord/i,a:'We focus on buying and selling, so we don\'t manage rentals. We\'re happy to refer you to a property manager we trust.',c:['Find me a home']},
@@ -568,19 +567,16 @@ import {createAI, ticket, looksLikeName} from '/chat-ai.js';
     if(t==='more'){ flow=null; return bot('All our current homes:',{node:minis(HOMES.slice(4))}); }
     if(t.startsWith('vday:')&&flow){ flow.day=+t.slice(5); flow.step='vtime'; const d=vdays[flow.day]; return bot(`Free times ${dLabel(d).toLowerCase()==='tomorrow'?'tomorrow':'on '+dLabel(d)}:`,{chips:vslots(d,flow.home.id).map(m=>({l:fmtT(m),v:'vtime:'+m}))}); }
     if(t.startsWith('vtime:')&&flow){ flow.time=+t.slice(6); flow.step='vname'; return bot('Great. What\'s your name?'); }
-    if(t==='preyes') return bot('Perfect. Bring your pre-approval letter and we can write an offer the same day if you love it.',{chips:['Find me another home','No, that\'s all']});
-    if(t==='preno'||t==='lender'){ flow={step:'lenderEmail'}; return bot('No problem. What\'s your email? Marcus will introduce you to a lender today. (In this demo nothing is sent.)'); }
     if(t.startsWith('agent:')){ flow={step:'agentName',agent:t.slice(6)}; return bot(`${t.slice(6)} usually replies within the hour. What's your name?`); }
     if(t==='thanks') { flow=null; return bot('No problem. Anything else?',{chips:MAIN}); }
     if(flow){
       if(flow.step==='vname'){ const n=t.replace(/^(it'?s|my name is|i'?m)\s+/i,'').slice(0,40); if(!looksLikeName(n)){ if(/time|day|later|earlier|another|different|change|work/i.test(t)) return startViewing(flow.home.id); if(/cancel|stop|never ?mind/i.test(t)){ flow=null; return bot('No problem, nothing is booked. Anything else?',{chips:MAIN}); } return bot('What name is the viewing for? Just your first name is fine.'); } flow.name=n.replace(/\b\w/g,c=>c.toUpperCase()); flow.step='vphone'; return bot(`Thanks, ${flow.name}. What's the best mobile number?`); }
       if(flow.step==='vphone'){ const dg=t.replace(/\D/g,''); if(dg.length<10||dg.length>12) return bot('Could you send the full number with area code? For example (619) 555-0100.'); flow.phone=dg.length===10?`(${dg.slice(0,3)}) ${dg.slice(3,6)}-${dg.slice(6)}`:'+'+dg; return confirmV(); }
       if(flow.step==='sellTime'){ flow.when=t; flow.step='sellEmail'; return bot('Got it. Where should Daniel send your valuation? Your email is enough.'); }
-      if(['sellEmail','lenderEmail','alertEmail','agentEmail'].includes(flow.step)){
+      if(['sellEmail','alertEmail','agentEmail'].includes(flow.step)){
         if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t)){ if(flow.step==='alertEmail'){ flow=null; } else return bot("That email doesn't look complete. Could you check it?"); }
         else { const s=flow.step, a=flow.addr, ag=flow.agent; flow=null;
           if(s==='sellEmail') return bot(`Thank you. Daniel will email ${t} a valuation for ${a} within 24 hours, with recent sales on your street. (In this demo nothing is sent.)`,{chips:['What are your fees?','Find me a home']});
-          if(s==='lenderEmail') return bot(`Done. Marcus will email ${t} today with an introduction to a local lender.`,{chips:['Find me a home']});
           if(s==='alertEmail') return bot(`You're on the list. We'll email ${t} as soon as a match is listed, usually before it hits Zillow.`,{chips:['Book a viewing']});
           if(s==='agentEmail') return bot(`Thanks. ${ag} will reply to ${t} within the hour during office hours.`,{chips:['Find me a home']});
         }
