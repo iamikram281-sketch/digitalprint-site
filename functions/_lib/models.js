@@ -1,12 +1,12 @@
 // The free AI models, best first. When one has used its daily share or fails, the next one answers.
-//   1. gpt-oss-120b at Cloudflare   about 38 answers a day (170 neurons each)
+//   1. gpt-oss-120b at Cloudflare   about 18 answers a day (170 neurons each)
 //   2. the same model at Groq       about 35 answers a day   \
 //   3. qwen3.8-27b at Groq          about 35 answers a day    } only when the secret GROQ_API_KEY is set
 //   4. gpt-oss-20b at Groq          about 35 answers a day   /
-//   5. gemma-4-26b at Cloudflare    about 60 answers a day (40 neurons each)
+//   5. gemma-4-26b at Cloudflare    about 150 answers a day (40 neurons each)
 // Cloudflare gives 10,000 neurons a day (reset 00:00 UTC). Groq gives 100 requests and 200,000 tokens
 // a day for each model, does not train on the messages and does not keep them by default.
-export const SMART_NEURONS = 6500;
+export const SMART_NEURONS = 3000;
 export const DAY_NEURONS = 9000;   // stop a little before Cloudflare's free limit
 const GROQ = 'https://api.groq.com/openai/v1/chat/completions';
 
