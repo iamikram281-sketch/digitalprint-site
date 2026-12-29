@@ -14,9 +14,9 @@ The agency site and the three demos (`demos/`) use a real AI model through `POST
 
 Free models, in this order (`functions/_lib/models.js`):
 
-1. `gpt-oss-120b` at Cloudflare, about 38 answers a day.
-2. `gpt-oss-120b`, `qwen3.8-27b` and `gpt-oss-20b` at Groq, about 100 answers a day together. Only when the secret `GROQ_API_KEY` is set.
-3. `gemma-4-26b` at Cloudflare, about 60 answers a day.
+1. `gpt-oss-120b` at Cloudflare, about 18 answers a day.
+2. `gpt-oss-120b`, `qwen3.8-27b` and `gpt-oss-20b` at Groq, about 100 answers a day together. Only when the secret `GROQ_API_KEY` is set. It is not set: Groq refused our sign-up (`signup_blocked`, 29 December 2026).
+3. `gemma-4-26b` at Cloudflare, about 150 answers a day.
 4. The old scripted answers in the page.
 
 Nothing can be charged: both accounts are on a free plan without a card. Cloudflare: 10,000 neurons a day for the whole account, reset at 00:00 UTC.
