@@ -76,7 +76,7 @@ export async function converse({ site, now, messages, done, notes = [], callMode
       log.push({ role: 'assistant', content: text }, { role: 'user', content: '(System check: you mentioned times you have not looked up. Call the look-up tool now, then answer the visitor again using only times it returns. Do not mention this check.)' });
       continue;
     }
-    const wrong = brain.check?.(text, cards, done);
+    const wrong = brain.check?.(text, cards, done, last.content);
     if (wrong) {
       if (corrected) throw new Error('unsafe answer');
       corrected = true;

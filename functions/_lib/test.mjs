@@ -66,6 +66,12 @@ await assert.rejects(converse({ site: 'salon', now, messages: [{ role: 'user', c
 [seen, callModel] = play([{ content: 'Press the button to confirm.' }, { tool_calls: [{ function: { name: 'request_project', arguments: '{"name":"Karim","business":"Karim Cuts","email":"k@k.com"}' } }] }, { content: 'Press the button to send it.' }]);
 out = await converse({ site: 'agency', now, messages: [{ role: 'user', content: 'karim, Karim Cuts, k@k.com' }], done: [], callModel });
 ok(out.cards[0].type === 'lead', 'the button is really there');
+// a call or a price question gets a real answer, not "what is your name?"
+for (const [q, bad, good] of [['Can I book a call with you?', 'Sure! What is your first name?', 'We answer by email. Shall I prepare a request?'], ['How much is a website with the AI assistant?', 'Sure! Your first name?', 'It is $790 one-time.']]) {
+  [seen, callModel] = play([{ content: bad }, { content: good }]);
+  out = await converse({ site: 'agency', now, messages: [{ role: 'user', content: q }], done: [], callModel });
+  ok(out.reply === good, q);
+}
 // input
 ok(read({ site: 'constructor', messages: [{ role: 'user', text: 'x' }] }) === null && read({ site: 'salon', messages: [{ role: 'system', text: 'x' }] }) === null);
 ok(read({ site: 'salon', messages: [{ role: 'user', text: 'x'.repeat(9999) }] }).messages[0].content.length === 500);
