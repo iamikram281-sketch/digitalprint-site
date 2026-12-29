@@ -24,6 +24,13 @@ The table `usage` counts which model answered (`by:...`).
 One visitor gets at most 80 messages a day and 12 a minute.
 
 Settings on the Pages project (production and preview): AI binding `AI`, D1 binding `LIMITS` (database `agency-chat-limits`, table `usage`).
-It only holds counters. Visitor addresses are hashed and deleted the next day. Chats are not stored.
+The table `usage` only holds counters. Visitor addresses are hashed and deleted the next day. Chats are not stored.
 
-Check before a push: `node functions/_lib/test.mjs`
+## Project requests (contact form and the assistant's "Confirm and send" button)
+
+`POST /api/contact` (`functions/api/contact.js`) saves the request in the table `requests` (same database, deleted after 180 days), then asks the Worker `reply-alert` to email it to the agency's Gmail and to give a Telegram alert (name and business only).
+If nothing could be delivered, the visitor sees an error and a link to send the same text by email.
+Limits: 5 requests per visitor and 100 in total per day. A hidden field catches robots (status `robot`, no alert).
+Setting on the Pages project: service binding `NOTIFY` to the Worker `reply-alert`. No key is stored in this project.
+
+Check before a push: `node functions/_lib/test.mjs && node functions/_lib/test-contact.mjs`

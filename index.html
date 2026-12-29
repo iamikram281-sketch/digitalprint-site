@@ -442,6 +442,9 @@ footer::before{content:"";position:absolute;width:80vw;height:50vw;left:10vw;top
 .bot{background:#fff;align-self:flex-start;border-bottom-left-radius:6px;box-shadow:0 1px 0 rgba(11,18,48,.05)}
 .me{background:var(--ink);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
 .msg a{color:#0c79a3;font-weight:600}
+.send-req{border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 14.5px var(--f);min-height:44px;padding:0 20px;cursor:pointer}
+.send-req:disabled{opacity:.6;cursor:default}
+.form .note a{color:inherit;text-decoration:underline}
 .typing{display:inline-flex;gap:4px;padding:4px 0}.typing i{width:6px;height:6px;border-radius:50%;background:var(--mut2);animation:b 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes b{0%,60%,100%{opacity:.25}30%{opacity:1}}
@@ -816,9 +819,10 @@ footer::before{content:"";position:absolute;width:80vw;height:50vw;left:10vw;top
         </div>
         <label class="field"><span>Business name and website</span><input name="biz" placeholder="No website yet? Just the name" required></label>
         <label class="field"><span>Type of business</span><select name="type"><option>Restaurant or café</option><option>Hotel</option><option>Beauty salon or spa</option><option>Clinic or dental office</option><option>Real estate agency</option><option>Other</option></select></label>
-        <label class="field"><span>What do you need?</span><textarea name="msg" placeholder="For example: a new website with online booking"></textarea></label>
+        <label class="field"><span>What do you need?</span><textarea name="msg" placeholder="For example: a new website with online booking" maxlength="2000"></textarea></label>
+        <div hidden><label>Leave this empty<input name="extra" tabindex="-1" autocomplete="off"></label></div>
         <button class="btn light" type="submit">Send request <span class="ic"><svg width="14" height="14"><use href="#arrow"/></svg></span></button>
-        <p class="note" id="formNote">Your email app opens with the message ready to send.</p>
+        <p class="note" id="formNote" role="status">We only use your details to answer you.</p>
       </form>
     </div>
   </div>
@@ -1138,8 +1142,8 @@ function handleFlow(t){
   if (flow === 'email'){
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ bot("That email doesn't look complete. Please check it and type it again."); return; }
     lead.email = t; flow = null;
-    const body = encodeURIComponent(`Name: ${lead.name}\nBusiness: ${lead.biz}\nEmail: ${lead.email}\n\nRequest: new project (sent from the website assistant)`);
-    bot(`Thank you, ${esc(lead.name)}! Here's your request:\n• Business: ${esc(lead.biz)}\n• Email: ${esc(lead.email)}\n\n<a href="mailto:${AGENCY_EMAIL}?subject=Project%20request&body=${body}">Confirm and send</a>. We reply within one business day.`, MAIN, true);
+    bot(`Thank you, ${lead.name}! Press the button to send your request. We reply by email within one business day.`, MAIN);
+    setTimeout(() => leadCard({ name: lead.name, business: lead.biz, email: lead.email }), 700);
   }
 }
 function reply(t){
@@ -1166,19 +1170,38 @@ async function send(t){
 // links and the "confirm and send" button that go with an AI answer
 function card(c){
   if (c.type === 'demos') add('<a href="demos/restaurant/">Restaurant demo</a>\n<a href="demos/salon/">Beauty salon demo</a>\n<a href="demos/realestate/">Real estate demo</a>', 'bot', true);
-  if (c.type === 'lead'){
-    const body = encodeURIComponent(`Name: ${c.name}\nBusiness: ${c.business}\nEmail: ${c.email}\nNeed: ${c.need || '-'}\n\nRequest: new project (sent from the website assistant)`);
-    add(`Your request:\n• Name: ${esc(c.name)}\n• Business: ${esc(c.business)}\n• Email: ${esc(c.email)}\n\n<a href="mailto:${AGENCY_EMAIL}?subject=Project%20request&body=${body}">Confirm and send</a>`, 'bot', true);
-  }
+  if (c.type === 'lead') leadCard(c);
+}
+// sends a project request straight to the agency; true when it really went out
+async function sendRequest(r){
+  try {
+    const a = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r), signal: AbortSignal.timeout(20000) });
+    return a.ok && (await a.json()).ok === true;
+  } catch { return false; }
+}
+// if that fails, the visitor can still send the same text from their own email app
+const mailLink = r => `mailto:${AGENCY_EMAIL}?subject=${encodeURIComponent('Project request: ' + r.business)}&body=${encodeURIComponent(`Name: ${r.name}\nEmail: ${r.email}\nBusiness: ${r.business}${r.type ? '\nType: ' + r.type : ''}\n\n${r.message || ''}`)}`;
+function leadCard(c){
+  const r = { name: c.name, business: c.business, email: c.email, message: c.need || '', source: 'chat' };
+  const d = add(`Your request:\n• Name: ${esc(r.name)}\n• Business: ${esc(r.business)}\n• Email: ${esc(r.email)}\n\n<button type="button" class="send-req">Confirm and send</button>`, 'bot', true), b = d.querySelector('button');
+  b.addEventListener('click', async () => {
+    b.disabled = true; b.textContent = 'Sending...';
+    if (await sendRequest(r)){ b.remove(); d.append('Sent. We reply by email within one business day.'); if (ai) ai.say('assistant', 'The project request was sent.'); }
+    else { b.remove(); d.insertAdjacentHTML('beforeend', `Sorry, it could not be sent. Please <a href="${mailLink(r)}">send it by email</a>.`); }
+    log.scrollTop = log.scrollHeight;
+  });
 }
 form.addEventListener('submit', e => { e.preventDefault(); send(input.value); });
 
-document.getElementById('contactForm').addEventListener('submit', e => {
+document.getElementById('contactForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const f = new FormData(e.target);
-  const body = `Name: ${f.get('name')}\nEmail: ${f.get('email')}\nBusiness: ${f.get('biz')}\nType: ${f.get('type')}\n\n${f.get('msg') || ''}`;
-  location.href = `mailto:${AGENCY_EMAIL}?subject=${encodeURIComponent('Project request: ' + f.get('biz'))}&body=${encodeURIComponent(body)}`;
-  document.getElementById('formNote').textContent = 'Your email app should now be open with the message ready. Press send there to finish.';
+  const el = e.target, f = new FormData(el), b = el.querySelector('button[type=submit]'), note = document.getElementById('formNote');
+  if (b.disabled) return;
+  const r = { name: f.get('name'), email: f.get('email'), business: f.get('biz'), type: f.get('type'), message: f.get('msg') || '', extra: f.get('extra') || '', source: 'form' };
+  b.disabled = true; note.textContent = 'Sending...';
+  if (await sendRequest(r)){ el.reset(); note.textContent = `Thank you, ${r.name}. Your request has arrived. We reply by email within one business day.`; }
+  else { note.textContent = 'Sorry, it could not be sent. Please check your email address and try again, or '; const a = document.createElement('a'); a.href = mailLink(r); a.textContent = 'send it by email'; note.append(a, '.'); }
+  b.disabled = false;
 });
 </script>
 </body>
