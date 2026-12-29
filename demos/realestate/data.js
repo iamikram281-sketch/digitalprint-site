@@ -11,7 +11,7 @@ export const HOMES=[
   {id:8,img:'img/h1.jpg',p:3450000,a:'3940 Lomaland Dr',hood:'Point Loma',bd:5,ba:5,sf:4100,tags:['pool','beach','view'],alt:'Modern white villa with a timber soffit and a long lap pool',note:'Ocean views and a 60-foot lap pool'},
 ];
 export const HOODS=[
-  {n:'North Park',d:'Craft beer, bungalows and a weekly farmers market.',med:'$1.18M',walk:'91'},
+  {n:'North Park',d:'Corner cafes, bungalows and a weekly farmers market.',med:'$1.18M',walk:'91'},
   {n:'Point Loma',d:'Quiet streets, sunsets over the ocean, close to the airport.',med:'$1.95M',walk:'58'},
   {n:'Coronado',d:'Island town with wide beaches and great schools.',med:'$2.85M',walk:'76'},
   {n:'La Jolla',d:'Coves, sea lions and the UC San Diego campus.',med:'$2.40M',walk:'72'},
