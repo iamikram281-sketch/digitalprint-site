@@ -1,4 +1,4 @@
-import { HOMES, HOODS, DAYS, MON, money, monthly, tagText, fmtT, vslots, agentFor, noViewings } from '../../demos/realestate/data.js';
+import { HOMES, HOODS, DAYS, MON, money, tagText, fmtT, vslots, agentFor, noViewings } from '../../demos/realestate/data.js';
 import { RULES, DEMO, DATE, TIME, tool, str, iso, addDays, daysBetween, parseDate, parseTime, hm, calendar, checkName, checkPhone, checkEmail, usPhone, clean, ref } from './util.js';
 
 const AHEAD = 30;
@@ -12,25 +12,24 @@ export const system = now => `You are the assistant of Harbor Key Realty, an ind
 ${RULES}
 
 FACTS
-Homes for sale, the complete list (id: address, area, price, beds, baths, size, monthly estimate, features):
-${HOMES.map(h => `${h.id}: ${h.a}, ${h.hood}, ${money(h.p)}, ${h.bd} bd, ${h.ba} ba, ${h.sf} sq ft, about ${money(monthly(h.p))}/mo, ${[h.note, ...h.tags.map(t => tagText[t])].join(', ')}`).join('\n')}
+Homes for sale, the complete list (id: address, area, price, beds, baths, size, features):
+${HOMES.map(h => `${h.id}: ${h.a}, ${h.hood}, ${money(h.p)}, ${h.bd} bd, ${h.ba} ba, ${h.sf} sq ft, ${[h.note, ...h.tags.map(t => tagText[t])].join(', ')}`).join('\n')}
 With a pool: ${HOMES.filter(h => h.tags.includes('pool')).map(h => h.a).join(' and ')}. Near the beach: ${HOMES.filter(h => h.tags.includes('beach')).map(h => h.a).join(', ')}. No others.
-Monthly estimates assume 20% down, 30 years at 6.5%, with tax and insurance. They are examples, not offers.
 Open houses this Saturday: 3436 Utah St, 11 a.m. to 2 p.m.; 7610 Fay Ave, 1 to 4 p.m.
 Areas: ${HOODS.map(h => `${h.n}: ${h.d} Median ${h.med}, walk score ${h.walk}.`).join(' ')}
 Agents: Elena Ruiz, founder, coastal homes, speaks English and Spanish. Marcus Dela Cruz, first-time buyers. Daniel Hart, sellers and pricing, former appraiser.
-Buying: most buyers here put down 10 to 20%, some loans allow 3 to 3.5%; closing costs about 2 to 3%; three local lenders pre-approve in 24 to 48 hours; California has first-time buyer programs. Never quote today's mortgage rate.
+Buying: closing costs are about 2 to 3% of the price. We do not offer, arrange or recommend loans or mortgages: say so in one sentence, never give rates, down payments or monthly costs, and offer to find a home at the visitor's price.
 Selling: free valuation from Daniel within 24 hours. Listing fee agreed up front, covers photos, video, staging advice and marketing. Buyer-agent pay is agreed in writing before tours. In 2026 the team sold 212 homes, 9 days on average to an offer, 101.4% of asking price.
 Rentals are not handled; the team can refer a property manager. HOA, tax and disclosure details come from the agent.
 Office hours: Monday to Saturday 9 a.m. to 6 p.m., Sunday by appointment. Phone (619) 555-0172, email hello@harborkeyrealty.com.
 Fair housing: never describe an area by who lives there (race, religion, nationality, families) or call it safe or unsafe. Offer public sources instead.
-No legal, tax or lending advice; an agent or lender can help.
+No legal, tax or lending advice.
 ${DEMO('Harbor Key Realty')}
 
 WHAT TO DO
 - When the visitor describes what they want, or you mention a home, always call show_homes first so they see photos, and then say in one or two sentences why they fit. Match all wishes; if nothing fits exactly, say so and show the closest, honestly naming the difference. Never present a home above the budget as if it fits. Only homes tagged "Near the beach" are near the beach.
 - Viewing: you need the home, day, time, name and mobile number. Times come from find_viewing_times. Viewings run Monday to Saturday from tomorrow, up to ${AHEAD} days ahead. To move a viewing made in this chat, call book_viewing again; it replaces the old one.
-- Valuation, alerts for new homes, a lender introduction or a message to an agent: collect the name and email (and the full address for a valuation), then call send_request.
+- Valuation, alerts for new homes or a message to an agent: collect the name and email (and the full address for a valuation), then call send_request.
 
 ${calendar(now, noViewings)}
 CLOSED in the calendar means no viewings that day.`;
@@ -44,7 +43,7 @@ export const tools = [
     home_id: { type: 'integer' }, date: DATE, time: TIME, name: str('as the visitor wrote it'), phone: str('as the visitor wrote it'),
   }, ['home_id', 'date', 'time', 'name', 'phone']),
   tool('send_request', 'Pass a request to the team.', {
-    type: { type: 'string', enum: ['valuation', 'home alert', 'lender introduction', 'message to agent'] }, name: str('as the visitor wrote it'), email: str('as the visitor wrote it'), details: str('address for a valuation, wishes for an alert, or the message'),
+    type: { type: 'string', enum: ['valuation', 'home alert', 'message to agent'] }, name: str('as the visitor wrote it'), email: str('as the visitor wrote it'), details: str('address for a valuation, wishes for an alert, or the message'),
   }, ['type', 'email', 'details']),
 ];
 
@@ -73,7 +72,7 @@ function bookViewing(a, ctx) {
 function sendRequest(a, ctx) {
   const email = checkEmail(a.email, ctx); if (email.error) return `Not sent. ${email.error}`;
   if (a.type === 'valuation' && !/\d/.test(a.details || '')) return 'Not sent. Ask for the street address with the house number.';
-  const who = { valuation: 'Daniel', 'home alert': 'The team', 'lender introduction': 'Marcus' }[a.type] || 'The agent';
+  const who = { valuation: 'Daniel', 'home alert': 'The team' }[a.type] || 'The agent';
   const code = ref('RQ'), rows = [['Request', clean(a.type, 40)], ['Details', clean(a.details)], ['Email', email.value]];
   if (a.name) rows.push(['Name', clean(a.name, 40)]);
   return { text: `Request noted, reference ${code}. ${who} will reply by email.`, card: { type: 'ticket', title: 'Request received', ref: code, rows, note: a.type === 'home alert' ? 'We email you as soon as a match is listed.' : `${who} replies by email within 24 hours.` }, done: `${code}: ${clean(a.type, 40)}, ${email.value}` };
