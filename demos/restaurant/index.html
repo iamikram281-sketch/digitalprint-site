@@ -369,7 +369,7 @@ footer .bottom a{color:var(--oil2)}
           <li class="dish"><h3>Baklava, three pieces<span class="diet"><span title="Vegetarian">V</span></span></h3><span class="price">$8</span><p>Walnut and pistachio, made in house every morning.</p></li>
           <li class="dish"><h3>Mint lemonade<span class="diet"><span title="Vegan">VG</span></span></h3><span class="price">$6</span><p>Blended with ice, mint and a little orange blossom.</p></li>
           <li class="dish"><h3>Arabic coffee with cardamom</h3><span class="price">$5</span><p>Served with a date.</p></li>
-          <li class="dish"><h3>Wine and beer</h3><span class="price">from $8</span><p>Lebanese reds, Texas whites and local beer on tap.</p></li>
+          <li class="dish"><h3>Jallab<span class="diet"><span title="Vegan">VG</span></span></h3><span class="price">$7</span><p>Date and grape molasses over ice with rose water and pine nuts.</p></li>
         </ul>
         <p class="menu-note">V vegetarian, VG vegan, GF gluten free. Tell your server about allergies; our kitchen handles sesame, nuts and wheat.</p>
       </div>
@@ -631,7 +631,7 @@ import {createAI, ticket, looksLikeName} from '/chat-ai.js';
     {k:/gift|voucher|card/i,a:'Gift cards come in any amount from $25 and are emailed instantly, or we can post a printed one. They never expire.',c:['Book a table']},
     {k:/kid|child|baby|high ?chair|stroller|wheelchair|accessib/i,a:"Families are very welcome. We have high chairs, a kids' plate for $9 and step-free access with an accessible restroom.",c:['Book a table']},
     {k:/dog|pet/i,a:'Dogs are welcome on the patio. We bring water bowls.',c:['Book a table']},
-    {k:/wine|beer|alcohol|drink|byob|cocktail/i,a:'We pour Lebanese reds, Texas whites and local beer on tap, plus mint lemonade and Arabic coffee. No BYOB, sorry.',c:['See the menu']},
+    {k:/wine|beer|alcohol|drink|byob|cocktail/i,a:'We do not serve alcohol, and guests cannot bring their own. We do have mint lemonade, jallab with rose water and pine nuts, and Arabic coffee with cardamom.',c:['See the menu']},
     {k:/cancel|change|modify|move my|reschedul/i,a:"No problem. Reply C to your reminder text, or call (512) 555-0148. Changes are free up to 2 hours before. For this demo there's nothing to cancel.",c:['Book a table']},
     {k:/^(hi|hey|hello|good (morning|evening|afternoon))\b/i,a:'Hello! Would you like to book a table or ask about the menu?',c:MAIN},
     {k:/thank|thanks|no,? thanks|that's all|bye/i,a:'My pleasure. See you at Olive House!',c:[]},
